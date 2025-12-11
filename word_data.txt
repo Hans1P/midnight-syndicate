@@ -1,0 +1,61 @@
+Tofu,Tempeh
+Rice,Noodle
+Coffee,Tea
+Motorcycle,Bicycle
+Sandal,Shoe
+Helmet,Hat
+Market,Mall
+Durian,Jackfruit
+Badminton,Tennis
+Football,Futsal
+Fan,Air Conditioner
+Umbrella,Raincoat
+Mountain,Beach
+Ghost,Zombie
+Cat,Tiger
+Spoon,Fork
+Pen,Pencil
+Doctor,Nurse
+School,Campus
+Train,Bus
+Guitar,Ukulele
+Sun,Moon
+Chicken,Duck
+Gold,Silver
+Fried Rice,Fried Noodle
+Chili,Tomato
+Water,Sweet Tea
+Hotel,Boarding House
+Table,Chair
+Laptop,Computer
+Salt,Sugar
+Sing,Dance
+Milk,Water
+Soup,Porridge
+Meat,Fish
+Cake,Bread
+Oven,Stove
+Clock,Watch
+Towel,Blanket
+Soap,Shampoo
+Door,Window
+Pillow,Mattress
+Candle,Lamp
+Temple,Monument
+Cashier,Customer
+Film,Series
+Sunrise,Sunset
+Cloud,Fog
+Rain,Hail
+Keyboard,Mouse
+Wallet,Backpack
+Sofa,Couch
+Internet,WiFi
+Passport,ID Card
+Shampoo,Conditioner
+Student,Teacher
+Breakfast,Dinner
+Map,Compass
+Ring,Necklace
+Street,Highway
+Television,Radio

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+	<link rel="icon" href="Icon.png">
+    <title>Midnight Syndicate</title>
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: #161b22;
+            --border: #30363d;
+            --text-main: #f0f6fc;
+            --text-sub: #8b949e;
+            
+            /* Game Colors */
+            --werewolf-color: #d2a8ff; /* Purple/Mystic */
+            --undercover-color: #ff7b72; /* Red/Danger */
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+            background: -webkit-linear-gradient(45deg, #f0f6fc, #8b949e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-sub);
+            margin-bottom: 40px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 350px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:active {
+            transform: scale(0.98);
+        }
+
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            display: block;
+        }
+
+        /* Specific Styles */
+        .card-werewolf:hover { border-color: var(--werewolf-color); }
+        .card-werewolf .game-title { color: var(--werewolf-color); }
+        
+        .card-undercover:hover { border-color: var(--undercover-color); }
+        .card-undercover .game-title { color: var(--undercover-color); }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #30363d;
+        }
+		.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body>
+    <h1>Midnight Syndicate</h1>
+    <p class="subtitle">Select Game Mode</p>
+    <a href="werewolf.html" class="game-card card-werewolf">
+        <div class="game-icon">🐺</div>
+        <span class="game-title">Werewolf</span>
+        <span class="game-desc">Expose the Werewolf. Survive the night. </span>
+    </a>
+    <a href="undercover.html" class="game-card card-undercover">
+        <div class="game-icon">🕵️</div>
+        <span class="game-title">Undercover</span>
+        <span class="game-desc">Your words are your weapon. Unmask the anomaly</span>
+    </a>
+    <div class="footer">Hans1P Production</div>
+	<div class="fixed bottom-24 right-4 z-[60] flex flex-col items-end space-y-3">
+    
+    <button onclick="openSupportModal(); toggleMenu()" id="btn-support" class="hidden flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+        <span class="font-bold text-sm">Support Me</span>
+        <span class="material-symbols-outlined">coffee</span>
+    </button>
+
+    <a href="https://www.instagram.com/rai.hanadian/" target="_blank" onclick="toggleMenu()" id="btn-contact" class="hidden flex items-center gap-2 bg-pink-600 hover:bg-pink-500 text-white py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+        <span class="font-bold text-sm">Contact Me</span>
+        <span class="material-symbols-outlined">alternate_email</span>
+    </a>
+
+    <button onclick="openHelpModal(); toggleMenu()" id="btn-help" class="hidden flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+        <span class="font-bold text-sm">Guide</span>
+        <span class="material-symbols-outlined">auto_stories</span>
+    </button>
+
+    <button onclick="toggleMenu()" id="btn-main" class="bg-indigo-600 hover:bg-indigo-500 text-white p-4 rounded-full shadow-2xl border border-indigo-400 transition-transform active:scale-95 flex items-center justify-center rotate-0">
+        <span class="material-symbols-outlined text-3xl">add</span>
+    </button>
+</div>
+
+<div id="support-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4 font-sans">
+    <div class="absolute inset-0 bg-black bg-opacity-90" onclick="document.getElementById('support-modal').classList.add('hidden')"></div>
+    <div class="bg-gray-800 rounded-xl w-full max-w-sm z-10 shadow-2xl border border-yellow-500 flex flex-col items-center p-6 text-center">
+        <span class="material-symbols-outlined text-yellow-400 text-5xl mb-2">savings</span>
+        <h2 class="text-2xl font-bold text-white mb-4">Support Developer</h2>
+        
+        <div class="bg-white p-2 rounded-lg mb-4">
+            <img src="QRIS.webp" alt="QRIS" class="w-48 h-48 object-contain">
+        </div>
+        
+        <p class="text-gray-400 text-sm mb-6">Scan QRIS or click the button below to support me via Trakteer!</p>
+        <a href="https://trakteer.id/Hans1P/tip" target="_blank" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl mb-3 flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">favorite</span> Trakteer
+        </a>
+        <button onclick="document.getElementById('support-modal').classList.add('hidden')" class="text-gray-500 text-sm underline">Close</button>
+    </div>
+</div>
+
+<div id="universal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 font-sans">
+    <div class="absolute inset-0 bg-black bg-opacity-90" onclick="closeModal()"></div>
+    <div class="bg-gray-800 rounded-xl w-full max-w-sm z-10 shadow-2xl border border-gray-600 flex flex-col max-h-[85vh]">
+        <div class="p-4 border-b border-gray-700 font-bold text-lg text-gray-100 shrink-0" id="modal-title" style="display:none"></div>
+        <div class="p-6 text-gray-200 text-lg overflow-y-auto" id="modal-body"></div>
+        <div class="p-4 border-t border-gray-700 bg-gray-900 text-right hidden shrink-0" id="modal-footer"></div>
+    </div>
+</div>
+<script>
+// --- MENU ANIMATION LOGIC ---
+let menuOpen = false;
+
+function toggleMenu() {
+    menuOpen = !menuOpen;
+    const mainBtn = document.getElementById('btn-main');
+    // IDs of the sub-buttons to animate
+    const subs = ['btn-help', 'btn-contact', 'btn-support'];
+    
+    // Rotate the main + button
+    mainBtn.style.transform = menuOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+    
+    // Animate each sub-button with a slight delay
+    subs.forEach((id, index) => {
+        const el = document.getElementById(id);
+        if (menuOpen) {
+            el.classList.remove('hidden');
+            // Small delay for the "pop out" effect
+            setTimeout(() => {
+                el.classList.remove('scale-90', 'opacity-0');
+            }, index * 50);
+        } else {
+            el.classList.add('scale-90', 'opacity-0');
+            // Wait for animation to finish before hiding
+            setTimeout(() => {
+                el.classList.add('hidden');
+            }, 200);
+        }
+    });
+}
+
+// --- MODAL FUNCTIONS ---
+
+function openSupportModal() {
+    document.getElementById('support-modal').classList.remove('hidden');
+}
+
+function openHelpModal() {
+    // You can edit the HTML inside these backticks (``) to change your guide content
+    const guideContent = `
+        <div class="space-y-6 text-gray-300">
+            <h3 class="text-indigo-400 font-bold text-2xl text-center border-b border-gray-700 pb-2">Welcome to the app!</h3>
+            <div class="text-center space-y-2 py-4">
+            <p class="text-xl font-bold text-white">Have fun and do fair play!</p>
+            <p class="text-sm text-gray-400">Choose game to play</p>
+            </div>
+        </div>
+    `;
+    
+    // Show the modal with the content defined above
+    showModal('', guideContent, `<button onclick="closeModal()" class="w-full bg-indigo-600 py-3 rounded-lg text-white font-bold">Close</button>`);
+}
+
+// --- HELPER FUNCTIONS FOR MODALS ---
+function showModal(title, body, footer='') {
+    const titleEl = document.getElementById('modal-title');
+    titleEl.innerHTML = title;
+    titleEl.style.display = title ? 'block' : 'none';
+    
+    document.getElementById('modal-body').innerHTML = body;
+    
+    const f = document.getElementById('modal-footer');
+    if(footer) { 
+        f.innerHTML = footer; 
+        f.classList.remove('hidden'); 
+    } else { 
+        f.classList.add('hidden'); 
+    }
+    
+    document.getElementById('universal-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('universal-modal').classList.add('hidden');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Midnight Syndicate: Undercover</title>
+    <link rel="icon" href="Icon.png">
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+
+    <style>
+        :root {
+            /* Midnight Syndicate Theme */
+            --bg-color: #0b0e14;
+            --card-bg: #161b22;
+            --input-bg: #0d1117;
+            --border: #30363d;
+            
+            /* Role Colors */
+            --citizen: #58a6ff;  /* Blue */
+            --werewolf: #ff7b72; /* Red */
+            --shadow: #d2a8ff;   /* Purple */
+            
+            --text-main: #f0f6fc;
+            --text-sub: #8b949e;
+            --btn-green: #238636;
+        }
+
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* TYPOGRAPHY */
+        h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+        p { margin: 0; }
+        ul, ol { margin: 0; padding-left: 20px; }
+        li { margin-bottom: 5px; }
+        .text-sub { color: var(--text-sub); font-size: 0.85rem; }
+        .text-center { text-align: center; }
+
+        /* MATERIAL ICONS SETTINGS */
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+
+        /* LAYOUT */
+        .container {
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            padding-bottom: 100px; /* Space for FAB */
+        }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        /* INSTRUCTIONS BOX (Legacy) */
+        .instructions {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+        .instructions strong { color: var(--citizen); }
+
+        /* GRID INPUTS */
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        input:focus { outline: 2px solid var(--citizen); border-color: transparent; }
+
+        /* ROLE SELECTION CARDS */
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .role-card {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .role-card h4 { margin-bottom: 5px; font-size: 1rem; }
+        .role-desc { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 10px; height: 32px; display: flex; align-items: center; justify-content: center; }
+
+        /* BUTTONS */
+        .btn {
+            background-color: #21262d;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.1s;
+        }
+        .btn:active { background: #30363d; transform: translateY(1px); }
+        .btn-primary { background-color: var(--btn-green); border-color: var(--btn-green); color: white; }
+        .btn-danger { color: #ff7b72; border-color: #ff7b72; }
+        .btn-sm { padding: 5px 10px; width: auto; font-size: 0.8rem; }
+        
+        .btn-icon { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px; }
+
+        .btn-header {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.2s;
+        }
+        .btn-header:active { transform: translateY(1px); }
+        .btn-header-blue { background-color: var(--citizen); }
+        .btn-header-blue:hover { background-color: #4a8ecf; }
+        .btn-header-red { background-color: var(--werewolf); }
+        .btn-header-red:hover { background-color: #e06a62; }
+
+
+        /* COUNTER CONTROLS */
+        .counter-control { display: flex; align-items: center; gap: 5px; }
+        .c-btn {
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 4px; background: #21262d; 
+            border: 1px solid var(--border); color: white;
+            cursor: pointer;
+        }
+        
+        /* ASSIGNMENT UI */
+        .assign-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--input-bg); padding: 8px; border-radius: 4px; margin-top: 5px;
+        }
+        select.role-select {
+            background: #21262d; color: white; border: 1px solid var(--border);
+            padding: 5px; border-radius: 4px; max-width: 150px;
+        }
+
+        /* GAMEPLAY UI */
+        .timer-box {
+            text-align: center; background: #0d1117; border-radius: 8px;
+            padding: 15px; margin-bottom: 10px; border: 1px solid var(--border);
+        }
+        .timer-display { font-family: monospace; font-size: 3rem; color: var(--citizen); margin: 5px 0; }
+        
+        .game-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px; border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.3s;
+        }
+        .game-row.dead { opacity: 0.4; text-decoration: line-through; }
+        
+        /* SCREENS & MODALS */
+        .screen { display: none; height: 100%; flex-direction: column; }
+        .screen.active { display: flex; }
+        .hidden { display: none !important; }
+        
+        /* Standard Game Modal */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 100;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            padding: 30px; text-align: center;
+        }
+
+        /* --- NEW MENU STYLES --- */
+        .fab-container {
+            position: fixed;
+            bottom: 24px;
+            right: 16px;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .fab-main {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background-color: #4f46e5; /* Indigo */
+            color: white;
+            border: 1px solid #818cf8;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .fab-main:active { transform: scale(0.95); }
+
+        .fab-sub {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            opacity: 0; transform: scale(0.9) translateY(10px);
+            transition: all 0.2s ease-out;
+            pointer-events: none;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+        .fab-sub.visible { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+        
+        .fab-blue { background-color: #2563eb; } /* Guide */
+        .fab-pink { background-color: #db2777; } /* Contact */
+        .fab-yellow { background-color: #eab308; color: black; } /* Support */
+
+        /* NEW UNIVERSAL MODAL FOR GUIDE */
+        .uni-modal {
+            position: fixed; inset: 0; z-index: 300;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            font-family: sans-serif;
+        }
+        .uni-modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.9); }
+        .uni-modal-content {
+            position: relative; z-index: 310;
+            background: #1f2937; /* Gray 800 */
+            border: 1px solid #4b5563;
+            border-radius: 12px;
+            width: 100%; max-width: 400px;
+            max-height: 85vh;
+            display: flex; flex-direction: column;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+        .uni-header { padding: 16px; border-bottom: 1px solid #374151; font-weight: bold; color: white; display: none; }
+        .uni-body { padding: 20px; color: #e5e7eb; overflow-y: auto; text-align: left; }
+        .uni-footer { padding: 16px; border-top: 1px solid #374151; background: #111827; display: none; }
+        
+        /* Guide Content Styling */
+        .guide-box { background: #374151; padding: 12px; border-radius: 8px; border: 1px solid #4b5563; margin-bottom: 12px; }
+        .guide-title { font-weight: bold; color: white; display: flex; align-items: center; margin-bottom: 5px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="screen-setup" class="screen active container">
+        
+        <div style="text-align: left; width: 100%; margin-bottom: 15px;">
+             <button class="btn-header btn-header-blue" onclick="backToMenu()">← Menu</button>
+        </div>
+
+        <h2 class="text-center" style="color: var(--werewolf); letter-spacing: 1px; margin-bottom: 5px;">MIDNIGHT SYNDICATE</h2>
+        <p class="text-sub text-center" style="margin-bottom: 15px;">Undercover Mode</p>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>👥 Players</h3>
+                <div class="counter-control">
+                    <button class="c-btn" onclick="updatePlayerCount(-1)">-</button>
+                    <span id="playerCountDisplay" style="font-weight: bold; width: 20px; text-align: center;">4</span>
+                    <button class="c-btn" onclick="updatePlayerCount(1)">+</button>
+                </div>
+            </div>
+            <div id="playerGrid" class="player-grid"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>👹 Enemies</h3>
+                <span class="text-sub">Max: <span id="maxEnemyLimit">1</span></span>
+            </div>
+
+            <div class="instructions">
+                Tap the <strong>Blue Book</strong> icon (bottom right) for the full <strong>How to Play</strong> guide.
+            </div>
+
+            <div class="role-selector">
+                <div class="role-card" style="border-color: rgba(255, 123, 114, 0.3);">
+                    <h4 style="color: var(--werewolf);">Werewolf</h4>
+                    <div class="role-desc">Different word.</div>
+                    <div class="counter-control">
+                        <button class="c-btn" onclick="adjustRole('werewolf', -1)">-</button>
+                        <span id="cnt-werewolf" style="width: 20px; font-weight: bold;">0</span>
+                        <button class="c-btn" onclick="adjustRole('werewolf', 1)">+</button>
+                    </div>
+                </div>
+
+                <div class="role-card" style="border-color: rgba(210, 168, 255, 0.3);">
+                    <h4 style="color: var(--shadow);">Shadow</h4>
+                    <div class="role-desc">Unknown word.</div>
+                    <div class="counter-control">
+                        <button class="c-btn" onclick="adjustRole('shadow', -1)">-</button>
+                        <span id="cnt-shadow" style="width: 20px; font-weight: bold;">0</span>
+                        <button class="c-btn" onclick="adjustRole('shadow', 1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="assignmentSection" class="hidden" style="border-top: 1px solid var(--border); padding-top: 10px; margin-top: 15px;">
+                <p class="text-sub" style="margin-bottom: 10px;">Assign Roles (Optional):</p>
+                <div id="assignmentList"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 10px;">📝 Word Source</h3>
+            <select id="wordSource" onchange="toggleCustom()" style="width: 100%; padding: 12px; background: var(--input-bg); color: white; border: 1px solid var(--border); border-radius: 6px;">
+                <option value="db">Random Database</option>
+                <option value="custom">Manual Input</option>
+            </select>
+
+            <div id="customInputs" class="hidden" style="margin-top: 10px;">
+                <input type="text" id="wordCiv" placeholder="Citizen Word (e.g. Rice)">
+                <input type="text" id="wordWolf" placeholder="Werewolf Word (e.g. Noodle)">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="startGame()">START GAME</button>
+    </div>
+
+    <div id="screen-reveal" class="screen container" style="justify-content: center;">
+        <h2 id="revealTitle" class="text-center" style="margin-bottom: 20px;">Pass to Player...</h2>
+        
+        <div class="card" style="height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;">
+            <div id="cardCover" style="position: absolute; top:0; left:0; width: 100%; height: 100%; background: var(--card-bg); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; cursor: pointer;" onclick="revealCard()">
+                <div style="font-size: 4rem; margin-bottom: 10px;">🔒</div>
+                <h3>TAP TO REVEAL</h3>
+            </div>
+            <div id="cardContent" class="text-center" style="display: none;">
+                <p class="text-sub" style="text-transform: uppercase;">You are a</p>
+                <h1 id="roleText" style="font-size: 2.5rem; margin: 15px 0;">ROLE</h1>
+                <p class="text-sub">Your Secret Word:</p>
+                <h2 id="wordText" style="color: var(--text-main); border-bottom: 2px solid var(--border); padding-bottom: 5px;">WORD</h2>
+            </div>
+        </div>
+        <button class="btn" onclick="nextPlayer()">HIDE & PASS</button>
+    </div>
+
+    <div id="screen-game" class="screen container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <button class="btn-header btn-header-red" onclick="resetToSetup()">← Reset</button>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="text-sub">Alive: <span id="aliveCount">0</span></span>
+                <button class="btn-icon" onclick="toggleGodMode()">👁️</button>
+            </div>
+        </div>
+
+        <div class="timer-box">
+            <div class="counter-control" style="justify-content: center; margin-bottom: 5px;">
+                <button class="c-btn" style="width: 25px; height: 25px; font-size: 0.8rem;" onclick="adjustTimer(-0.5)">-</button>
+                <span class="text-sub" style="margin: 0 10px;">Time</span>
+                <button class="c-btn" style="width: 25px; height: 25px; font-size: 0.8rem;" onclick="adjustTimer(0.5)">+</button>
+            </div>
+            <div id="timerDisplay" class="timer-display">03:00</div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+                <button class="btn btn-primary" style="width: auto; padding: 8px 20px;" onclick="toggleTimer()" id="timerBtn">Start</button>
+                <button class="btn" style="width: auto; padding: 8px 20px;" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+
+        <div id="gamePlayerList"></div>
+        <button id="nextRoundBtn" class="btn btn-primary hidden" onclick="startNextRound()" style="margin-top: 20px;">START NEXT ROUND</button>
+    </div>
+
+    <div id="modalResult" class="modal">
+        <h1 id="winTitle" style="font-size: 3rem; margin-bottom: 10px;">WINNER</h1>
+        <p id="winDesc" class="text-sub" style="margin-bottom: 30px;">Description</p>
+        <div id="winRoles" style="text-align: left; width: 100%; max-width: 300px; margin-bottom: 20px; max-height: 200px; overflow-y: auto;"></div>
+        
+        <button class="btn btn-primary" onclick="location.reload()">PLAY AGAIN</button>
+        <button class="btn" style="background: transparent; border: 1px solid var(--border); margin-top: 10px;" onclick="window.location.href='index.html'">EXIT TO MENU</button>
+    </div>
+
+    <div class="fab-container">
+        <button onclick="openSupportModal(); toggleMenu()" id="btn-support" class="fab-sub fab-yellow">
+            <span style="font-size:12px; color:black">Support Me</span>
+            <span class="material-symbols-outlined">coffee</span>
+        </button>
+
+        <a href="https://www.instagram.com/rai.hanadian/" target="_blank" onclick="toggleMenu()" id="btn-contact" class="fab-sub fab-pink">
+            <span style="font-size:12px">Contact Me</span>
+            <span class="material-symbols-outlined">alternate_email</span>
+        </a>
+
+        <button onclick="openHelpModal(); toggleMenu()" id="btn-help" class="fab-sub fab-blue">
+            <span style="font-size:12px">Guide</span>
+            <span class="material-symbols-outlined">auto_stories</span>
+        </button>
+
+        <button onclick="toggleMenu()" id="btn-main" class="fab-main">
+            <span class="material-symbols-outlined" style="font-size: 32px;">add</span>
+        </button>
+    </div>
+
+    <div id="universal-modal" class="uni-modal hidden">
+        <div class="uni-modal-bg" onclick="closeUniversalModal()"></div>
+        <div class="uni-modal-content">
+            <div class="uni-header" id="uni-title"></div>
+            <div class="uni-body" id="uni-body"></div>
+            <div class="uni-footer" id="uni-footer"></div>
+        </div>
+    </div>
+
+    <div id="support-modal" class="uni-modal hidden">
+        <div class="uni-modal-bg" onclick="document.getElementById('support-modal').classList.add('hidden')"></div>
+        <div class="uni-modal-content" style="align-items: center; text-align: center; padding: 25px;">
+            <span class="material-symbols-outlined" style="font-size: 48px; color: #eab308; margin-bottom: 10px;">savings</span>
+            <h2 style="font-size: 1.5rem; color: white; margin-bottom: 15px;">Support Developer</h2>
+            
+            <div style="background: white; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                <img src="QRIS.webp" alt="QRIS" style="width: 180px; height: 180px; object-fit: contain;">
+            </div>
+            
+            <p class="text-sub" style="margin-bottom: 20px; font-size: 0.9rem;">Scan QRIS or click below to support via Trakteer!</p>
+            
+            <a href="https://trakteer.id/Hans1P/tip" target="_blank" class="btn" style="background-color: #dc2626; border: none; color: white; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span class="material-symbols-outlined">favorite</span> Trakteer
+            </a>
+            <button onclick="document.getElementById('support-modal').classList.add('hidden')" style="background: none; border: none; color: #6b7280; text-decoration: underline; margin-top: 15px; cursor: pointer;">Close</button>
+        </div>
+    </div>
+
+<script>
+    // --- STATE ---
+    let players = []; 
+    let rolesConfig = { werewolf: 0, shadow: 0 };
+    let godMode = false; 
+    let timerDurationMinutes = 3;
+    let timerSeconds = 180;
+    let timerInterval = null;
+    let isRunning = false;
+    let revealIdx = 0;
+    let gameWordCiv = "";
+    let gameWordWolf = "";
+    let wordDB = []; 
+    
+    // --- LOAD DATABASE ---
+    async function loadWordDatabase() {
+        try {
+            const response = await fetch('word_data.txt'); 
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const rawText = await response.text(); 
+            const lines = rawText.split('\n');
+            let newDB = [];
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                if (trimmedLine && trimmedLine.includes(',')) {
+                    const pair = trimmedLine.split(',').map(s => s.trim());
+                    if (pair.length >= 2 && pair[0] && pair[1]) newDB.push([pair[0], pair[1]]);
+                }
+            });
+            wordDB = newDB;
+            console.log("Word Database loaded:", wordDB.length, "pairs.");
+        } catch (error) {
+            console.error("Failed to load word database.", error);
+        }
+    }
+
+    // --- SETUP ---
+    window.onload = () => { 
+        loadWordDatabase();
+        for(let i=0; i<4; i++) players.push({ name: "", role: "citizen" });
+        renderPlayerGrid();
+        validateEnemyCounts(); 
+    };
+
+    function updatePlayerCount(delta) {
+        if(delta > 0 && players.length < 20) players.push({ name: "", role: "citizen" });
+        else if (delta < 0 && players.length > 3) players.pop();
+        renderPlayerGrid();
+        validateEnemyCounts();
+    }
+
+    function renderPlayerGrid() {
+        const grid = document.getElementById('playerGrid');
+        grid.innerHTML = "";
+        players.forEach((p, i) => {
+            const input = document.createElement('input');
+            input.type = "text";
+            input.placeholder = `Player ${i+1}`;
+            input.value = p.name;
+            input.oninput = (e) => { players[i].name = e.target.value; updateAssignmentDropdowns(); };
+            grid.appendChild(input);
+        });
+        document.getElementById('playerCountDisplay').innerText = players.length;
+        updateAssignmentDropdowns();
+    }
+
+    function validateEnemyCounts() {
+        const count = players.length;
+        const maxLimit = Math.floor(count / 3);
+        document.getElementById('maxEnemyLimit').innerText = maxLimit;
+        if ((rolesConfig.werewolf + rolesConfig.shadow) > maxLimit) {
+            rolesConfig.werewolf = 0;
+            rolesConfig.shadow = 0; 
+        }
+        updateCounters();
+    }
+
+    function adjustRole(type, delta) {
+        const maxLimit = Math.floor(players.length / 3);
+        const currentTotal = rolesConfig.werewolf + rolesConfig.shadow;
+        if (delta > 0 && currentTotal >= maxLimit) return; 
+        let newVal = rolesConfig[type] + delta;
+        if (newVal < 0) newVal = 0;
+        rolesConfig[type] = newVal;
+        updateCounters();
+    }
+
+    function updateCounters() {
+        document.getElementById('cnt-werewolf').innerText = rolesConfig.werewolf;
+        document.getElementById('cnt-shadow').innerText = rolesConfig.shadow;
+        renderAssignmentSection();
+    }
+
+    function renderAssignmentSection() {
+        const container = document.getElementById('assignmentList');
+        const section = document.getElementById('assignmentSection');
+        const totalEnemies = rolesConfig.werewolf + rolesConfig.shadow;
+        if(totalEnemies === 0) { section.classList.add('hidden'); return; }
+        section.classList.remove('hidden');
+        container.innerHTML = "";
+        const createRow = (label, idKey, color) => {
+            const row = document.createElement('div');
+            row.className = "assign-row";
+            row.innerHTML = `<span style="color:${color}; font-weight:bold; font-size:0.9rem;">${label}</span>`;
+            const select = document.createElement('select');
+            select.className = "role-select";
+            select.id = `assign-${idKey}`;
+            select.innerHTML = `<option value="random">Random</option>` + 
+                players.map((p, i) => `<option value="${i}">${p.name || 'Player '+(i+1)}</option>`).join('');
+            row.appendChild(select);
+            container.appendChild(row);
+        };
+        for(let i=0; i<rolesConfig.werewolf; i++) createRow(`Werewolf #${i+1}`, `werewolf-${i}`, 'var(--werewolf)');
+        for(let i=0; i<rolesConfig.shadow; i++) createRow(`Shadow #${i+1}`, `shadow-${i}`, 'var(--shadow)');
+    }
+
+    function updateAssignmentDropdowns() { renderAssignmentSection(); }
+    function toggleCustom() {
+        const isCustom = document.getElementById('wordSource').value === 'custom';
+        document.getElementById('customInputs').classList.toggle('hidden', !isCustom);
+    }
+
+    // --- GAME LOGIC ---
+    function startGame() {
+        if(rolesConfig.werewolf + rolesConfig.shadow < 1) return alert("You must include at least 1 Enemy (Werewolf or Shadow)!");
+        if(document.getElementById('wordSource').value === 'db' && wordDB.length === 0) return alert("Word Database empty. Use Manual Input.");
+
+        const inputs = document.querySelectorAll('#playerGrid input');
+        inputs.forEach((inp, i) => {
+            players[i].name = inp.value.trim() || inp.placeholder;
+            players[i].alive = true;
+            players[i].role = "citizen";
+        });
+
+        if(document.getElementById('wordSource').value === 'db') {
+            const pair = wordDB[Math.floor(Math.random() * wordDB.length)];
+            if(Math.random()>0.5) { gameWordCiv = pair[0]; gameWordWolf = pair[1]; } 
+            else { gameWordCiv = pair[1]; gameWordWolf = pair[0]; }
+        } else {
+            gameWordCiv = document.getElementById('wordCiv').value || "Word A";
+            gameWordWolf = document.getElementById('wordWolf').value || "Word B";
+        }
+        
+        if (!gameWordCiv.trim() || !gameWordWolf.trim()) return alert("Set valid words first.");
+
+        let availableIndices = players.map((_, i) => i);
+        const assign = (type, count) => {
+            for(let i=0; i<count; i++) {
+                const select = document.getElementById(`assign-${type}-${i}`);
+                let targetIdx;
+                if (select && select.value !== "random") {
+                    targetIdx = parseInt(select.value);
+                    const poolIdx = availableIndices.indexOf(targetIdx);
+                    if(poolIdx > -1) availableIndices.splice(poolIdx, 1);
+                    else targetIdx = availableIndices.splice(Math.floor(Math.random() * availableIndices.length), 1)[0];
+                } else {
+                    const rnd = Math.floor(Math.random() * availableIndices.length);
+                    targetIdx = availableIndices.splice(rnd, 1)[0];
+                }
+                players[targetIdx].role = type;
+                if(type === 'werewolf') players[targetIdx].word = gameWordWolf;
+                else if(type === 'shadow') players[targetIdx].word = "???";
+            }
+        };
+
+        assign('werewolf', rolesConfig.werewolf);
+        assign('shadow', rolesConfig.shadow);
+
+        availableIndices.forEach(idx => {
+            players[idx].role = 'citizen';
+            players[idx].word = gameWordCiv;
+        });
+
+        timerDurationMinutes = 3;
+        timerSeconds = 180;
+        updateTimerDisplay();
+        revealIdx = 0;
+        godMode = false;
+        
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('screen-reveal').classList.add('active');
+        setupRevealCard();
+    }
+
+    function setupRevealCard() {
+        if(revealIdx >= players.length) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-game').classList.add('active');
+            renderGameList();
+            return;
+        }
+        const p = players[revealIdx];
+        document.getElementById('revealTitle').innerText = `Pass to ${p.name}`;
+        document.getElementById('cardCover').style.display = 'flex';
+        document.getElementById('cardContent').style.display = 'none';
+
+        const rTxt = document.getElementById('roleText');
+        const wTxt = document.getElementById('wordText');
+        
+        rTxt.innerText = p.role.toUpperCase();
+        if(p.role === 'citizen') { rTxt.style.color = "var(--citizen)"; wTxt.innerText = p.word; }
+        else if(p.role === 'werewolf') { rTxt.style.color = "var(--werewolf)"; wTxt.innerText = p.word; }
+        else { rTxt.style.color = "var(--shadow)"; wTxt.innerText = "UNKNOWN"; }
+    }
+
+    function revealCard() {
+        document.getElementById('cardCover').style.display = 'none';
+        document.getElementById('cardContent').style.display = 'block';
+    }
+    function nextPlayer() { revealIdx++; setupRevealCard(); }
+
+    function toggleGodMode() {
+        godMode = !godMode;
+        renderGameList();
+    }
+
+    function renderGameList() {
+        const list = document.getElementById('gamePlayerList');
+        let alive = 0;
+        list.innerHTML = players.map((p, i) => {
+            if(p.alive) alive++;
+            let roleBadge = '';
+            if(godMode && p.alive) {
+                let color = p.role === 'citizen' ? 'var(--citizen)' : (p.role === 'werewolf' ? 'var(--werewolf)' : 'var(--shadow)');
+                roleBadge = `<span style="font-size:0.75rem; color:${color}; border:1px solid ${color}; padding:1px 4px; border-radius:4px; margin-left:8px;">${p.role.toUpperCase()}</span>`;
+            }
+
+            return `
+            <div class="game-row ${p.alive ? '' : 'dead'}">
+                <div style="display:flex; align-items:center;">
+                    <span style="font-weight:600;">${p.name}</span>
+                    ${roleBadge}
+                </div>
+                ${p.alive ? `<button class="btn btn-danger btn-sm" onclick="voteOut(${i})">VOTE</button>` : '<span style="font-size:1.2rem;">💀</span>'}
+            </div>`;
+        }).join('');
+        document.getElementById('aliveCount').innerText = alive;
+    }
+
+    function adjustTimer(min) {
+        timerDurationMinutes += min;
+        if(timerDurationMinutes < 0.5) timerDurationMinutes = 0.5;
+        if(!isRunning) { timerSeconds = Math.floor(timerDurationMinutes * 60); updateTimerDisplay(); }
+        else { timerSeconds += (min * 60); if(timerSeconds<0) timerSeconds=0; updateTimerDisplay(); }
+    }
+
+    function toggleTimer() {
+        const btn = document.getElementById('timerBtn');
+        if(isRunning) {
+            clearInterval(timerInterval); isRunning = false;
+            btn.innerText = "Resume"; btn.style.backgroundColor = "#21262d";
+        } else {
+            timerInterval = setInterval(() => {
+                timerSeconds--; updateTimerDisplay();
+                if(timerSeconds <= 0) { clearInterval(timerInterval); isRunning = false; alert("Time's Up!"); }
+            }, 1000);
+            isRunning = true; btn.innerText = "Pause"; btn.style.backgroundColor = "#9a2a2a";
+        }
+    }
+    function resetTimer() {
+        clearInterval(timerInterval); isRunning = false;
+        timerSeconds = Math.floor(timerDurationMinutes * 60); updateTimerDisplay();
+        document.getElementById('timerBtn').innerText = "Start"; document.getElementById('timerBtn').style.backgroundColor = "var(--btn-green)";
+    }
+    function updateTimerDisplay() {
+        const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+        const s = Math.floor(timerSeconds%60).toString().padStart(2,'0');
+        document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+    }
+    function startNextRound() {
+        document.getElementById('nextRoundBtn').classList.add('hidden');
+        resetTimer();
+    }
+
+    function voteOut(idx) {
+        if(!confirm(`Vote out ${players[idx].name}?`)) return;
+        players[idx].alive = false;
+        alert(`${players[idx].name} was a ${players[idx].role.toUpperCase()}`);
+        if(!checkWin()) {
+            document.getElementById('nextRoundBtn').classList.remove('hidden');
+            renderGameList();
+        }
+    }
+
+    function checkWin() {
+        const bad = players.filter(p => p.alive && p.role !== 'citizen').length;
+        const good = players.filter(p => p.alive && p.role === 'citizen').length;
+        if(bad === 0 || bad >= good) { showResults(bad === 0); return true; }
+        return false;
+    }
+
+    function showResults(civWin) {
+        clearInterval(timerInterval);
+        document.getElementById('modalResult').style.display = 'flex';
+        const title = document.getElementById('winTitle');
+        const desc = document.getElementById('winDesc');
+        
+        if(civWin) { title.innerText = "CITIZENS WIN"; title.style.color = "var(--citizen)"; desc.innerText = "All enemies eliminated."; }
+        else { title.innerText = "ENEMIES WIN"; title.style.color = "var(--werewolf)"; desc.innerText = "Outnumbered the citizens."; }
+        
+        document.getElementById('winRoles').innerHTML = players.map(p => `
+            <div style="border-bottom:1px solid #333; padding:2px;">
+                <strong>${p.name}</strong>: <span style="color:${p.role==='citizen'?'var(--citizen)':(p.role==='werewolf'?'var(--werewolf)':'var(--shadow)')}">${p.role}</span>
+            </div>`).join('');
+    }
+    
+    // --- NAVIGATION FUNCTIONS ---
+    function backToMenu() {
+        if(confirm("Choosing another game?")) window.location.href = 'index.html';
+    }
+    
+    function resetToSetup() {
+        if(confirm("Reset the game and setup again?")) location.reload();
+    }
+
+    // --- NEW FLOATING MENU LOGIC ---
+    let menuOpen = false;
+    function toggleMenu() {
+        menuOpen = !menuOpen;
+        const mainBtn = document.getElementById('btn-main');
+        const subs = ['btn-help', 'btn-contact', 'btn-support'];
+        
+        if(menuOpen) mainBtn.style.transform = "rotate(45deg)";
+        else mainBtn.style.transform = "rotate(0deg)";
+        
+        subs.forEach((id, index) => {
+            const el = document.getElementById(id);
+            if(menuOpen) {
+                el.classList.add('visible');
+            } else {
+                el.classList.remove('visible');
+            }
+        });
+    }
+
+    function openSupportModal() {
+        document.getElementById('support-modal').classList.remove('hidden');
+    }
+
+    function openHelpModal() {
+        const content = `
+            <div class="space-y-6 text-sm">
+                <h3 style="text-align:center; font-size:1.5rem; color:#818cf8; margin-bottom:15px; border-bottom:1px solid #4b5563; padding-bottom:8px;">How to Play</h3>
+                
+                <div class="guide-box">
+                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#818cf8;">settings</span> 1. Setup</h4>
+                    <ul>
+                        <li><b>Players:</b> Add count & names.</li>
+                        <li><b>Enemies:</b>
+                            <ul>
+                                <li><b style="color:var(--werewolf)">Werewolf:</b> Different word. Deceive & Blend in.</li>
+                                <li><b style="color:var(--shadow)">Shadow:</b> NO word. Guess the topic.</li>
+                            </ul>
+                        </li>
+                        <li><b>Word:</b> Use Database or Custom input.</li>
+                    </ul>
+                </div>
+
+                <div class="guide-box">
+                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#4ade80;">smartphone</span> 2. Reveal</h4>
+                    <ol>
+                        <li><b>Tap Card:</b> See your Word.</li>
+                        <li><b>Memorize:</b> Keep it secret!</li>
+                        <li><b>Pass:</b> Hand device to next player.</li>
+                    </ol>
+                </div>
+
+                <div class="guide-box">
+                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#60a5fa;">record_voice_over</span> 3. Gameplay</h4>
+                    <p>Describe your word with one short sentence. Find the liars!</p>
+                    <div style="margin-top:5px; padding:5px; background:rgba(0,0,0,0.3); border-radius:4px;">
+                        <ul style="font-size:0.8rem;">
+                            <li><b>Timer:</b> Discuss until time's up, then Vote.</li>
+                            <li><b>No Timer:</b> Vote after everyone speaks once.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background:rgba(79, 70, 229, 0.2); padding:10px; border-radius:8px; border:1px solid rgba(79, 70, 229, 0.5);">
+                    <h4 class="guide-title" style="font-size:0.9rem; color:#a5b4fc;"><span class="material-symbols-outlined" style="margin-right:8px;">visibility</span> Host Secret</h4>
+                    <p style="font-size:0.8rem; color:#cbd5e1;">Tap the <b>Eye Icon</b> in game to see roles!</p>
+                </div>
+            </div>
+        `;
+        showUniversalModal('', content, `<button onclick="closeUniversalModal()" class="btn btn-primary" style="width:100%">Close</button>`);
+    }
+
+    function showUniversalModal(title, body, footer='') {
+        document.getElementById('uni-title').innerHTML = title;
+        document.getElementById('uni-title').style.display = title ? 'block' : 'none';
+        
+        document.getElementById('uni-body').innerHTML = body;
+        
+        const f = document.getElementById('uni-footer');
+        if(footer) { f.innerHTML = footer; f.style.display = 'block'; }
+        else { f.style.display = 'none'; }
+        
+        document.getElementById('universal-modal').classList.remove('hidden');
+    }
+
+    function closeUniversalModal() {
+        document.getElementById('universal-modal').classList.add('hidden');
+    }
+
+</script>
+</body>
+</html>

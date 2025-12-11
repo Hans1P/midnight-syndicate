@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Midnight Syndicate</title>
+
+    <link rel="icon" href="Icon.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        body { background-color: #111827; color: #f3f4f6; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .sticky-header { background: rgba(17, 24, 39, 0.95); backdrop-filter: blur(4px); }
+        .role-big-text { font-size: clamp(1.75rem, 7vw, 3.5rem); line-height: 1.1; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+        .night-action-item { margin-bottom: 1.5rem; } 
+    </style>
+</head>
+<body class="min-h-screen pb-24" onload="initializeGame()">
+
+    <button onclick="toggleLanguage()" class="fixed top-4 right-4 z-[70] bg-gray-800 border border-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg shadow-lg font-bold text-sm flex items-center gap-2">
+        <span id="lang-icon">🇮🇩</span> <span id="lang-text">ID</span>
+    </button>
+
+    <div class="fixed bottom-24 right-4 z-[60] flex flex-col items-end space-y-3">
+        
+        <button onclick="openSupportModal(); toggleMenu()" id="btn-support" class="hidden flex items-center gap-2 bg-yellow-500 hover:bg-yellow-400 text-black py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+            <span class="font-bold text-sm">Support Me</span>
+            <span class="material-symbols-outlined">coffee</span>
+        </button>
+
+        <a href="https://www.instagram.com/rai.hanadian/" target="_blank" onclick="toggleMenu()" id="btn-contact" class="hidden flex items-center gap-2 bg-pink-600 hover:bg-pink-500 text-white py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+            <span class="font-bold text-sm">Contact Me</span>
+            <span class="material-symbols-outlined">alternate_email</span>
+        </a>
+
+        <button onclick="openHelpModal(); toggleMenu()" id="btn-help" class="hidden flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white py-2 px-4 rounded-full shadow-lg transition-all transform scale-90 opacity-0 origin-bottom-right">
+            <span class="font-bold text-sm">Guide</span>
+            <span class="material-symbols-outlined">auto_stories</span>
+        </button>
+
+        <button onclick="toggleMenu()" id="btn-main" class="bg-indigo-600 hover:bg-indigo-500 text-white p-4 rounded-full shadow-2xl border border-indigo-400 transition-transform active:scale-95 flex items-center justify-center rotate-0">
+            <span class="material-symbols-outlined text-3xl">add</span>
+        </button>
+    </div>
+
+    <div id="app" class="max-w-6xl mx-auto px-4 md:px-8 pt-4">
+        
+        <div id="setup-screen" class="space-y-6 fade-in">
+            <h1 class="text-3xl font-extrabold text-center text-indigo-400 tracking-tight" data-i18n="ui_title">Midnight Syndicate</h1>
+            <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-lg">
+                <h2 class="text-xl font-bold text-gray-200 mb-4 flex items-center"><span class="material-symbols-outlined mr-2 text-indigo-400">group</span> <span data-i18n="ui_player_count">Player Count</span></h2>
+                <div class="flex items-center justify-between bg-gray-900 p-3 rounded-lg">
+                    <label class="text-gray-300 font-medium" data-i18n="ui_total_players">Total Players:</label>
+                    <div class="flex items-center">
+                        <button onclick="adjustCount(-1)" class="w-12 h-12 bg-gray-700 rounded-l-lg text-xl font-bold text-white active:bg-gray-600">-</button>
+                        <input type="number" id="player-count" value="10" min="6" max="30" class="w-16 h-12 bg-gray-900 text-white text-center text-lg font-bold border-y border-gray-700 outline-none" onchange="validatePlayerCount(this)">
+                        <button onclick="adjustCount(1)" class="w-12 h-12 bg-gray-700 rounded-r-lg text-xl font-bold text-white active:bg-gray-600">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-lg">
+                <h2 class="text-xl font-bold text-gray-200 mb-4 flex items-center"><span class="material-symbols-outlined mr-2 text-indigo-400">badge</span> <span data-i18n="ui_names">Names</span></h2>
+                <div id="player-inputs" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+            <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-200 flex items-center"><span class="material-symbols-outlined mr-2 text-indigo-400">assignment</span> <span data-i18n="ui_roles">Roles</span></h2>
+                    <button onclick="applyRecommendedRoles()" class="bg-yellow-600 text-white px-3 py-1.5 rounded-lg text-sm font-bold shadow" data-i18n="ui_auto_fill">Auto-Fill</button>
+                </div>
+                <div id="role-config-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+            <div class="fixed bottom-0 left-0 w-full bg-gray-800 border-t border-gray-700 p-4 z-40 flex justify-between items-center shadow-2xl">
+                <div class="text-sm"><span class="text-gray-400" data-i18n="ui_roles">Roles:</span> <span id="roles-sum" class="font-bold text-xl ml-1">0</span>/<span id="players-count-match" class="text-gray-400">0</span></div>
+                <button id="start-game-btn" onclick="goToAssignment()" class="bg-indigo-600 active:bg-indigo-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg disabled:opacity-50" data-i18n="ui_next_step">Next Step</button>
+            </div>
+            <div class="h-20"></div>
+        </div>
+        
+        <div id="role-assignment-screen" class="hidden fade-in pb-20">
+            <h2 class="text-3xl font-bold text-center mb-6 text-indigo-400" data-i18n="ui_assign_roles">Assign Roles</h2>
+            <p class="text-gray-400 text-center mb-4 text-sm" data-i18n="ui_lock_instruction">Lock roles manually or leave as (Random).</p>
+            <div id="manual-assign-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-24"></div>
+            <div class="fixed bottom-0 left-0 w-full bg-gray-800 border-t border-gray-700 p-4 z-40 flex justify-center shadow-2xl">
+                <button onclick="finalizeAssignment()" class="w-full max-w-md bg-green-600 active:bg-green-500 text-white font-bold py-4 rounded-xl text-xl shadow-lg" data-i18n="ui_confirm_reveal">Confirm & Reveal</button>
+            </div>
+        </div>
+
+        <div id="game-tracking-screen" class="hidden fade-in pb-20"></div>
+    </div>
+    
+    <div id="role-reveal-overlay" class="hidden fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center p-4"></div>
+    
+    <div id="universal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black bg-opacity-90" onclick="closeModal()"></div>
+        <div class="bg-gray-800 rounded-xl w-full max-w-sm z-10 shadow-2xl border border-gray-600 flex flex-col max-h-[85vh]">
+            <div class="p-4 border-b border-gray-700 font-bold text-lg text-gray-100 shrink-0" id="modal-title"></div>
+            <div class="p-6 text-gray-200 text-lg overflow-y-auto" id="modal-body"></div>
+            <div class="p-4 border-t border-gray-700 bg-gray-900 text-right hidden shrink-0" id="modal-footer"></div>
+        </div>
+    </div>
+    
+    <div id="support-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black bg-opacity-90" onclick="document.getElementById('support-modal').classList.add('hidden')"></div>
+        <div class="bg-gray-800 rounded-xl w-full max-w-sm z-10 shadow-2xl border border-yellow-500 flex flex-col items-center p-6 text-center">
+            <span class="material-symbols-outlined text-yellow-400 text-5xl mb-2">savings</span>
+            <h2 class="text-2xl font-bold text-white mb-4">Support Developer</h2>
+            <div class="bg-white p-2 rounded-lg mb-4">
+                <img src="QRIS.webp" alt="QRIS" class="w-48 h-48 object-contain">
+            </div>
+            <p class="text-gray-400 text-sm mb-6">Scan QRIS or click the button below to support me via Trakteer!</p>
+            <a href="https://trakteer.id/Hans1P/tip" target="_blank" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl mb-3 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">favorite</span> Trakteer
+            </a>
+            <button onclick="document.getElementById('support-modal').classList.add('hidden')" class="text-gray-500 text-sm underline">Close</button>
+        </div>
+    </div>
+
+    <!-- HACKER MODAL -->
+    <div id="hacker-private-modal" class="hidden fixed inset-0 bg-black z-[150] flex flex-col items-center justify-center p-4 text-center">
+        <div id="hacker-step-1" class="w-full max-w-md">
+            <h1 class="text-4xl font-bold text-purple-500 mb-6" data-i18n="role_hacker_name">Hacker</h1>
+            <p class="text-gray-400 text-xl mb-8"><span data-i18n="ui_reveal_pass">Pass device to</span> <span id="hacker-player-name" class="font-bold text-white"></span></p>
+            <button onclick="hackerStartTurn()" class="w-full bg-gray-800 border border-gray-600 text-white py-6 rounded-xl text-2xl font-bold">Ready</button>
+        </div>
+        <div id="hacker-step-2" class="hidden w-full max-w-md flex flex-col h-3/4">
+            <h2 class="text-2xl font-bold text-purple-400 mb-4">Select Account</h2>
+            <div id="hacker-graveyard-list" class="flex-1 overflow-y-auto space-y-3 mb-4"></div>
+            <button onclick="closeHackerModal()" class="py-4 bg-gray-800 text-gray-400 font-bold rounded-lg" data-i18n="ui_close">Cancel</button>
+        </div>
+        <div id="hacker-step-3" class="hidden w-full max-w-md">
+            <h2 class="text-3xl font-bold text-white mb-2" id="hacker-target-name"></h2>
+            <div class="space-y-4 mt-8">
+                <button onclick="processHackerChoice('STEAL')" class="w-full bg-indigo-900 border border-indigo-500 text-indigo-100 py-6 rounded-xl font-bold text-xl flex items-center justify-center gap-3"><span class="material-symbols-outlined">switch_account</span> IDENTITY THEFT</button>
+                <button onclick="processHackerChoice('REVIVE')" class="w-full bg-emerald-900 border border-emerald-500 text-emerald-100 py-6 rounded-xl font-bold text-xl flex items-center justify-center gap-3"><span class="material-symbols-outlined">settings_backup_restore</span> RECOVER</button>
+                <button onclick="hackerBackToGraveyard()" class="w-full py-4 text-gray-500">Back</button>
+            </div>
+        </div>
+        <div id="hacker-step-4" class="hidden w-full max-w-md">
+            <span class="material-symbols-outlined text-6xl mb-4 text-white" id="hacker-result-icon"></span>
+            <h2 class="text-2xl font-bold text-white mb-4" id="hacker-result-title"></h2>
+            <p class="text-gray-300 text-lg mb-8" id="hacker-result-desc"></p>
+            <button onclick="finishHackerTurn()" class="w-full bg-green-700 text-white py-5 rounded-xl font-bold text-xl border border-green-500">Return to Host</button>
+        </div>
+    </div>
+
+    <div id="gambler-bet-modal" class="hidden fixed inset-0 bg-black z-[160] flex flex-col items-center justify-center p-4 text-center">
+        <div class="w-full max-w-md bg-gray-800 p-6 rounded-xl border border-yellow-500 shadow-2xl">
+            <div class="flex flex-col items-center mb-4">
+                <span class="material-symbols-outlined text-6xl text-yellow-500 mb-2">casino</span>
+                <h1 class="text-3xl font-black text-white uppercase" data-i18n="gambler_title">GAMBLER'S BET</h1>
+            </div>
+            <p class="text-gray-300 mb-4" data-i18n="gambler_desc">The Gambler is making a final guess! Who are they targeting?</p>
+            
+            <div class="mb-6">
+                <label class="block text-left text-xs font-bold text-gray-500 uppercase mb-1">Target Player</label>
+                <select id="gambler-target-select" class="w-full p-3 bg-gray-900 text-white rounded-lg border border-gray-700 font-bold text-lg"></select>
+            </div>
+
+            <div class="p-4 bg-gray-900 rounded-lg mb-6 border border-gray-700">
+                <p class="text-sm text-gray-400 mb-2">Host: Did the Gambler guess the exact role correctly?</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="resolveGambler(false)" class="bg-red-900/50 border border-red-500 text-red-200 py-4 rounded-lg font-bold hover:bg-red-900 transition">WRONG<br><span class="text-xs font-normal opacity-75">(Gambler Dies)</span></button>
+                    <button onclick="resolveGambler(true)" class="bg-green-900/50 border border-green-500 text-green-200 py-4 rounded-lg font-bold hover:bg-green-900 transition">CORRECT<br><span class="text-xs font-normal opacity-75">(Target Dies)</span></button>
+                </div>
+            </div>
+            <button onclick="document.getElementById('gambler-bet-modal').classList.add('hidden')" class="text-gray-500 text-sm underline">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // --- TRANSLATION DATA ---
+        let currentLang = 'id'; 
+        const DICTIONARY = {
+            en: {
+                "ui_title": "Midnight Syndicate", "ui_player_count": "Player Count", "ui_total_players": "Total Players:", "ui_names": "Names", "ui_roles": "Roles", "ui_auto_fill": "Auto-Fill", "ui_next_step": "Next Step", "ui_assign_roles": "Assign Roles", "ui_lock_instruction": "Lock roles manually or leave as (Random).", "ui_random": "(Random)", "ui_confirm_reveal": "Confirm & Reveal", "ui_reveal_pass": "Pass phone to", "ui_tap_reveal": "Tap to Reveal", "ui_hide_next": "Hide & Next", "ui_close": "Close", "ui_night_header": "Night", "ui_day_header": "Day", "ui_night_actions": "Night Actions", "ui_resolve_night": "Resolve Night", "ui_morning_report": "Morning Report", "ui_start_vote": "Start Vote", "ui_end_day": "End Day", "ui_game_over": "Game Over", "ui_start_new_game": "Start New Game", "ui_logs": "Log", "ui_players": "Player", "ui_eliminated": "Eliminated", "ui_info": "INFO", "ui_kill": "KILL", "ui_group": "Syndicate", "ui_besties": "Besties",
+                
+                "role_citizen_name": "Citizen", "role_citizen_desc": "Ordinary person. Vote to help the city.", 
+                "role_werewolf_name": "Werewolf", "role_werewolf_desc": "The muscle. Eliminates targets at night.", 
+                "role_intel_name": "Intel", "role_intel_desc": "Checks if a player is Good or Bad.", 
+                "role_mascot_name": "Mascot", "role_mascot_desc": "Innocent person in a suit. Appears Bad to Intel.", 
+                "role_imposter_name": "Imposter", "role_imposter_desc": "Syndicate member disguised as Good.", 
+                "role_lunatic_name": "Lunatic", "role_lunatic_desc": "Wins instantly if voted out by the city.", 
+                "role_bodyguard_name": "Bodyguard", "role_bodyguard_desc": "Protects one VIP from death.", 
+                "role_tough_guy_name": "Tough Guy", "role_tough_guy_desc": "Immune to death once (Night Attack or Vote).", 
+                "role_sniper_name": "Sniper", "role_sniper_desc": "If killed, shoots one player immediately.", 
+                "role_gambler_name": "Gambler", "role_gambler_desc": "If voted out, guess a Role. Right: Survive & Kill target. Wrong: Die.", 
+                "role_slacker_name": "Slacker", "role_slacker_desc": "Distracts a player, disabling their ability.", 
+                "role_bestie_name": "Bestie", "role_bestie_desc": "Knows other Besties. Trust them.", 
+                "role_godfather_name": "Godfather", "role_godfather_desc": "Syndicate Boss. Appears Good until alone.", 
+                "role_infected_name": "Infected", "role_infected_desc": "Turns into Werewolf if attacked at night.", 
+                "role_hacker_name": "Hacker", "role_hacker_desc": "Can Revive or Steal Identity of dead player.",
+                "role_private_eye_name": "Private Eye", "role_private_eye_desc": "Tracks who a player visits at night.",
+
+                "act_kill": "Eliminate", "act_check": "Analyze", "act_lock": "Lock", "act_cooldown": "Cooldown", "act_blocked": "BLOCKED", "act_track": "Track",
+                "act_drunk_target_seer": "The Slacker is distracting Intel.", "act_seer_result": "Intel Analysis", "act_you_checked": "You analyzed", "act_wolf_target_locked": "Target Locked",
+                "act_pe_result": "Surveillance Log", "act_pe_visit": "visited", "act_pe_no_visit": "stayed home.",
+                "gambler_title": "GAMBLER'S BET", "gambler_desc": "The Gambler is making a final guess! Who are they targeting?",
+                
+                "log_seer_checked": "Intel analyzed", "log_drunk_targeted": "Slacker distracted", "log_bg_protected": "Bodyguard protected", "log_wolves_targeted": "Syndicate targeted", "log_pe_tracked": "Private Eye tracked",
+                "log_kill_blocked_drunk": "Attack failed (Werewolf Distracted).", "log_kill_blocked_prot": "Attack failed (Protected).", "log_sv_immunity": "survived the hit (Tough Guy).", "log_cursed_transform": "was attacked and TRANSFORMED.", "log_killed_by_wolves": "eliminated by Syndicate.", 
+                "log_hunter_shot_blocked": "Sniper shot blocked by Bodyguard.", "log_sv_survived_hunter": "survived Sniper shot (Tough Guy).", "log_killed_by_hunter": "eliminated by Sniper.", 
+                "log_necro_stole": "Hacker stole identity.", "log_necro_revived": "Hacker recovered", "log_died": "Died:", "log_no_one_died": "No one died.", "log_miracle": "Miracle!", "log_revived": "recovered!", "log_survived_lynch": "survived the vote (Tough Guy).", "log_lynched": "was executed.", "log_gambler_won": "Gambler WON the bet! Target eliminated.", "log_gambler_lost": "Gambler LOST the bet and died.",
+                
+                "vote_title": "Voting Control", "vote_method": "Choose voting method:", "vote_initial": "Initial Vote (Debate)", "vote_final": "Final Vote (Execution)", "vote_process": "Process Vote", "vote_failed": "Vote Failed", "vote_no_votes": "No votes recorded.", "vote_nomination_complete": "Nomination Complete", "vote_nomination_msg": "Nominees to defend themselves:", "vote_lynch_player": "Execute Player", "vote_lynch_failed": "Execution Failed", "vote_no_majority": "No majority. No one executed.", "vote_tie": "It's a tie! No one executed.", "vote_survived_title": "Survived!", "vote_survived_msg": "survived execution!", "vote_lynch_confirmed": "Execution Confirmed", "vote_role_revealed": "Role Revealed:", "vote_hunter_triggered": "SNIPER TRIGGERED!", "vote_select_reveal": "Select a player to expose:",
+                
+                "win_trickster": "LUNATIC WINS!", "win_trickster_msg": "got what they wanted.", "win_wolves": "SYNDICATE WINS!", "win_wolves_msg": "The city belongs to the Syndicate.", "win_villagers": "CITY WINS!", "win_villagers_msg": "The Syndicate has been dismantled.",
+                
+                "modal_role_result": "Identity Stolen", "modal_role_stolen_desc": "You are now the", "modal_resurrection": "Account Recovery", "modal_resurrect_desc": "You recovered", "modal_resurrect_desc_2": "You are now a Citizen.", "hunter_died": "SNIPER DOWN!", "hunter_shoot_prompt": "Take the shot:", "hunter_shoot_btn": "SHOOT", "hunter_revenge": "SNIPER REVENGE!", "manual_timer_control": "Timer Control", "current_time": "Current Time", "set_time_min": "Set Time (Min)", "set_reset": "Set & Reset", "start": "Start", "close": "Close",
+                "info_role": "Role:", "info_alive": "Alive:", "info_stole": "Stole:", "confirm_kill": "Eliminate player?",
+                
+                "help_guide_html": `
+                <div class="space-y-6 text-gray-300 text-sm overflow-y-auto max-h-[60vh] pr-2">
+                    <h3 class="text-indigo-400 font-bold text-2xl border-b border-gray-700 pb-3 text-center">Host Manual</h3>
+                    
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-indigo-400 mr-2">settings</span> 1. Game Setup</h4>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Player Count:</b> Set total players (6-30).</li>
+                            <li><b>Auto-Fill:</b> Press the gold button to instantly pick a balanced role list.</li>
+                            <li><b>Manual Adjust:</b> Use <span class="bg-gray-700 px-1 rounded">+</span> / <span class="bg-gray-700 px-1 rounded">-</span> to customize roles.</li>
+                            <li class="bg-indigo-900/30 p-2 rounded border-l-2 border-indigo-500 text-indigo-200 text-xs">
+                                <b>💡 Pro Tip:</b> During setup, you can <b class="underline">Tap on any Role Card</b> to read its full description and ability!
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-green-400 mr-2">assignment_ind</span> 2. Role Reference</h4>
+                        <div class="space-y-3 text-xs">
+                            <p><b class="text-green-400">CITIZEN:</b> No ability. Just vote.</p>
+                            <p><b class="text-green-400">INTEL:</b> Checks if a player is GOOD or BAD.</p>
+                            <p><b class="text-green-400">BODYGUARD:</b> Protects one player from Night Attacks. (Cannot protect same person twice in a row).</p>
+                            <p><b class="text-green-400">PRIVATE EYE:</b> Tracks a player. Sees who they visited (or if they stayed home).</p>
+                            <p><b class="text-green-400">SNIPER:</b> If killed, they shoot one person immediately.</p>
+                            <p><b class="text-green-400">SLACKER:</b> Distracts a player, blocking their ability. (Cannot block same person twice).</p>
+                            <p><b class="text-green-400">TOUGH GUY:</b> Survives their first death event (Night Attack or Day Vote).</p>
+                            <p><b class="text-green-400">GAMBLER:</b> If voted out, bets on a role to survive and kill the target.</p>
+                            <p><b class="text-green-400">HACKER:</b> Can Revive or Steal Identity of a dead player once per game.</p>
+                            <p><b class="text-green-400">BESTIE:</b> Knows who the other Bestie is.</p>
+                            <hr class="border-gray-600">
+                            <p><b class="text-red-400">WEREWOLF:</b> Kills at night.</p>
+                            <p><b class="text-red-400">IMPOSTER:</b> Syndicate team, but appears "Good" to Intel.</p>
+                            <p><b class="text-red-400">GODFATHER:</b> Syndicate Boss. Appears "Good" to Intel until they are the last Werewolf.</p>
+                            <hr class="border-gray-600">
+                            <p><b class="text-yellow-400">LUNATIC:</b> Wins instantly if voted out by the city.</p>
+                            <p><b class="text-yellow-400">INFECTED:</b> Starts on Good Team. Turns into Werewolf if attacked by Syndicate.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-blue-400 mr-2">bedtime</span> 3. Night Phase</h4>
+                        <p class="mb-2">Follow the inputs on screen from top to bottom:</p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Input Slacker:</b> Select who the Slacker distracts. That person's ability will fail this night.</li>
+                            <li><b>Input Private Eye:</b> Select who they are tracking. 
+                                <br><i class="text-xs text-gray-400">Host Note: Point to the visited player, signal 'Sleep' (if home), OR signal 'X' if blocked by Slacker.</i>
+                            </li>
+                            <li><b>Input Intel:</b> Select who they check.
+                                <br><i class="text-xs text-gray-400">Host Note: Sign 'V' for Good, 'W' for Bad, OR 'X' if blocked by Slacker.</i>
+                            </li>
+                            <li><b>Input Werewolf:</b> Select the victim.</li>
+                            <li><b>Resolve Night:</b> Press the button. The App calculates everything (Protection, Blocking, Infection, etc.) and generates the result.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-purple-400 mr-2">stars</span> 4. Special Events</h4>
+                        <p class="mb-3 text-xs text-gray-400">These roles trigger special popup windows. Here is how to handle them:</p>
+                        
+                        <div class="mb-4">
+                            <strong class="text-red-400 block border-b border-gray-600 mb-1">🎯 SNIPER DIES</strong>
+                            <p>If a Sniper dies (Night or Day), a popup appears: <b>"Sniper Revenge!"</b></p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>Ask the real Sniper player: <i>"Who do you shoot?"</i></li>
+                                <li>Select that victim in the App's dropdown menu.</li>
+                                <li>Press <b>SHOOT</b>. The victim will be eliminated immediately.</li>
+                            </ol>
+                        </div>
+
+                        <div class="mb-4">
+                            <strong class="text-yellow-400 block border-b border-gray-600 mb-1">🎲 GAMBLER VOTED OUT</strong>
+                            <p>If the city votes to execute the Gambler, a popup appears: <b>"Gambler's Bet"</b>.</p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>The Gambler claims a specific Role on a specific Player. (e.g., <i>"I bet Budi is the Werewolf!"</i>).</li>
+                                <li>You (Host) check Budi's role.</li>
+                                <li><b>If Correct:</b> Click <b>CORRECT</b>. The Gambler survives, and Budi dies.</li>
+                                <li><b>If Wrong:</b> Click <b>WRONG</b>. Gambler dies.</li>
+                            </ol>
+                        </div>
+
+                        <div>
+                            <strong class="text-purple-400 block border-b border-gray-600 mb-1">💻 HACKER ACTION</strong>
+                            <p>If there are dead players, the Hacker section appears in Night Actions.</p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>Pass device to Hacker.</li>
+                                <li>They select a <b>Dead Account</b>.</li>
+                                <li>They choose: <b>RECOVER</b> (Revive player) or <b>IDENTITY THEFT</b> (Steal Role).</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                `
+            },
+            id: {
+                "ui_title": "Midnight Syndicate", "ui_player_count": "Jumlah Pemain", "ui_total_players": "Total Pemain:", "ui_names": "Nama Pemain", "ui_roles": "Peran", "ui_auto_fill": "Auto-Fill", "ui_next_step": "Lanjut", "ui_assign_roles": "Tetapkan Peran", "ui_lock_instruction": "Kunci peran manual atau biarkan (Acak).", "ui_random": "(Acak)", "ui_confirm_reveal": "Konfirmasi & Buka", "ui_reveal_pass": "Berikan HP ke", "ui_tap_reveal": "Buka Kartu", "ui_hide_next": "Tutup & Lanjut", "ui_close": "Tutup", "ui_night_header": "Malam", "ui_day_header": "Siang", "ui_night_actions": "Aksi Malam", "ui_resolve_night": "Selesaikan Malam", "ui_morning_report": "Laporan Pagi", "ui_start_vote": "Mulai Voting", "ui_end_day": "Akhiri Hari", "ui_game_over": "Game Over", "ui_start_new_game": "Game Baru", "ui_logs": "Log", "ui_players": "Pemain", "ui_eliminated": "Tereliminasi", "ui_info": "INFO", "ui_kill": "KILL", "ui_group": "Syndicate", "ui_besties": "Besties",
+                
+                "role_citizen_name": "Citizen", "role_citizen_desc": "Warga biasa. Vote untuk bantu kota.", 
+                "role_werewolf_name": "Werewolf", "role_werewolf_desc": "Otot Syndicate. Eliminasi target malam hari.", 
+                "role_intel_name": "Intel", "role_intel_desc": "Analisa data untuk cari tahu kawan/lawan.", 
+                "role_mascot_name": "Mascot", "role_mascot_desc": "Orang lugu pakai kostum. Terlihat Jahat oleh Intel.", 
+                "role_imposter_name": "Imposter", "role_imposter_desc": "Anggota Syndicate menyamar jadi Baik.", 
+                "role_lunatic_name": "Lunatic", "role_lunatic_desc": "Menang instan jika divote keluar warga.", 
+                "role_bodyguard_name": "Bodyguard", "role_bodyguard_desc": "Lindungi satu VIP dari kematian.", 
+                "role_tough_guy_name": "Tough Guy", "role_tough_guy_desc": "Kebal kematian sekali (Malam/Vote).", 
+                "role_sniper_name": "Sniper", "role_sniper_desc": "Jika mati, tembak satu pemain.", 
+                "role_gambler_name": "Gambler", "role_gambler_desc": "Jika divote, tebak Role pemain lain. Benar: Survive & Bunuh target. Salah: Mati.", 
+                "role_slacker_name": "Slacker", "role_slacker_desc": "Mengganggu pemain lain sampai lupa tugasnya.", 
+                "role_bestie_name": "Bestie", "role_bestie_desc": "Tahu siapa Bestie lainnya. Saling percaya.", 
+                "role_godfather_name": "Godfather", "role_godfather_desc": "Bos Syndicate. Terlihat Baik sampai anak buah habis.", 
+                "role_infected_name": "Infected", "role_infected_desc": "Berubah jadi Werewolf jika diserang Syndicate.", 
+                "role_hacker_name": "Hacker", "role_hacker_desc": "Bisa Revive atau Curi Identitas akun mati.",
+                "role_private_eye_name": "Private Eye", "role_private_eye_desc": "Lacak siapa yang dikunjungi pemain saat malam.",
+
+                "act_kill": "Eliminasi", "act_check": "Analisa", "act_lock": "Kunci", "act_cooldown": "Jeda", "act_blocked": "BLOCKED", "act_track": "Lacak",
+                "act_drunk_target_seer": "Slacker mengganggu Intel.", "act_seer_result": "Hasil Intel", "act_you_checked": "Analisa:", "act_wolf_target_locked": "Target Terkunci", 
+                "act_pe_result": "Log Surveillance", "act_pe_visit": "mengunjungi", "act_pe_no_visit": "di rumah saja.",
+                "gambler_title": "TARUHAN GAMBLER", "gambler_desc": "Gambler menebak role! Siapa targetnya?",
+                
+                "log_seer_checked": "Intel menganalisa", "log_drunk_targeted": "Slacker mengganggu", "log_bg_protected": "Bodyguard melindungi", "log_wolves_targeted": "Syndicate menargetkan", "log_pe_tracked": "Private Eye melacak",
+                "log_kill_blocked_drunk": "Serangan gagal (Syndicate Terganggu).", "log_kill_blocked_prot": "Serangan gagal (Dilindungi).", "log_sv_immunity": "bertahan hidup (Tough Guy).", "log_cursed_transform": "diserang dan BERUBAH.", "log_killed_by_wolves": "dieliminasi Syndicate.", 
+                "log_hunter_shot_blocked": "Tembakan Sniper dihadang Bodyguard.", "log_sv_survived_hunter": "Bertahan dari Sniper (Tough Guy).", "log_killed_by_hunter": "Ditembak Sniper.", 
+                "log_necro_stole": "Hacker mencuri identitas.", "log_necro_revived": "Hacker memulihkan", "log_died": "Tewas:", "log_no_one_died": "Malam aman.", "log_miracle": "Keajaiban!", "log_revived": "pulih!", "log_survived_lynch": "bertahan dari vote (Tough Guy).", "log_lynched": "telah dieksekusi.", "log_gambler_won": "Gambler MENANG taruhan! Target dieksekusi.", "log_gambler_lost": "Gambler KALAH taruhan dan mati.",
+                
+                "vote_title": "Kontrol Voting", "vote_method": "Pilih metode:", "vote_initial": "Initial Vote (Debat)", "vote_final": "Final Vote (Eksekusi)", "vote_process": "Proses Vote", "vote_failed": "Gagal", "vote_no_votes": "Tidak ada vote.", "vote_nomination_complete": "Nominasi Selesai", "vote_nomination_msg": "Kandidat pembelaan diri:", "vote_lynch_player": "Eksekusi Pemain", "vote_lynch_failed": "Eksekusi Gagal", "vote_no_majority": "Tidak sepakat. Tidak ada eksekusi.", "vote_tie": "Seri! Tidak ada eksekusi.", "vote_survived_title": "Bertahan!", "vote_survived_msg": "lolos dari eksekusi!", "vote_lynch_confirmed": "Eksekusi Konfirmasi", "vote_role_revealed": "Role Terungkap:", "vote_hunter_triggered": "SNIPER BERAKSI!", "vote_select_reveal": "Pilih pemain untuk dispill:",
+                
+                "win_trickster": "LUNATIC MENANG!", "win_trickster_msg": "mendapatkan keinginannya.", "win_wolves": "SYNDICATE MENANG!", "win_wolves_msg": "Kota dikuasai Syndicate.", "win_villagers": "KOTA MENANG!", "win_villagers_msg": "Syndicate telah dihancurkan.",
+                
+                "modal_role_result": "Identitas Dicuri", "modal_role_stolen_desc": "Kamu sekarang", "modal_resurrection": "Recovery", "modal_resurrect_desc": "Kamu memulihkan", "modal_resurrect_desc_2": "Kamu sekarang Citizen.", "hunter_died": "SNIPER DOWN!", "hunter_shoot_prompt": "Pilih target:", "hunter_shoot_btn": "TEMBAK", "hunter_revenge": "PEMBALASAN SNIPER!", "manual_timer_control": "Kontrol Waktu", "current_time": "Waktu", "set_time_min": "Set Menit", "set_reset": "Set & Reset", "start": "Mulai", "close": "Tutup",
+                "info_role": "Peran:", "info_alive": "Status:", "info_stole": "Mencuri:", "confirm_kill": "Eliminasi pemain?",
+                
+                "help_guide_html": `
+                <div class="space-y-6 text-gray-300 text-sm overflow-y-auto max-h-[60vh] pr-2">
+                    <h3 class="text-indigo-400 font-bold text-2xl border-b border-gray-700 pb-3 text-center">Panduan Host</h3>
+                    
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-indigo-400 mr-2">settings</span> 1. Persiapan Game</h4>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Jumlah Pemain:</b> Set total pemain (6-30).</li>
+                            <li><b>Auto-Fill:</b> Tekan tombol emas untuk set peran seimbang otomatis.</li>
+                            <li><b>Manual Adjust:</b> Gunakan <span class="bg-gray-700 px-1 rounded">+</span> / <span class="bg-gray-700 px-1 rounded">-</span> untuk atur peran sendiri.</li>
+                            <li class="bg-indigo-900/30 p-2 rounded border-l-2 border-indigo-500 text-indigo-200 text-xs">
+                                <b>💡 Tips Pro:</b> Saat setup, kamu bisa <b class="underline">Tekan Kartu Peran</b> untuk membaca deskripsi dan kemampuan lengkapnya!
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-green-400 mr-2">assignment_ind</span> 2. Referensi Peran</h4>
+                        <div class="space-y-3 text-xs">
+                            <p><b class="text-green-400">CITIZEN:</b> Tidak ada skill. Hanya vote.</p>
+                            <p><b class="text-green-400">INTEL:</b> Cek apakah pemain JAHAT atau BAIK.</p>
+                            <p><b class="text-green-400">BODYGUARD:</b> Lindungi satu pemain dari serangan Malam. (Tidak bisa lindungi orang yang sama 2x berturut-turut).</p>
+                            <p><b class="text-green-400">PRIVATE EYE:</b> Lacak pemain. Lihat siapa yang dia kunjungi (atau diam di rumah).</p>
+                            <p><b class="text-green-400">SNIPER:</b> Jika mati, tembak satu orang seketika.</p>
+                            <p><b class="text-green-400">SLACKER:</b> Ganggu pemain, blokir skillnya. (Tidak bisa blok orang sama 2x).</p>
+                            <p><b class="text-green-400">TOUGH GUY:</b> Kebal kematian pertama (Serangan Malam atau Vote Siang).</p>
+                            <p><b class="text-green-400">GAMBLER:</b> Jika divote, taruhan tebak role untuk hidup kembali & bunuh target.</p>
+                            <p><b class="text-green-400">HACKER:</b> Bisa Revive atau Curi Identitas mayat satu kali per game.</p>
+                            <p><b class="text-green-400">BESTIE:</b> Tahu siapa Bestie lainnya.</p>
+                            <hr class="border-gray-600">
+                            <p><b class="text-red-400">WEREWOLF:</b> Membunuh saat malam.</p>
+                            <p><b class="text-red-400">IMPOSTER:</b> Tim Syndicate, tapi terlihat "Baik" oleh Intel.</p>
+                            <p><b class="text-red-400">GODFATHER:</b> Bos Syndicate. Terlihat "Baik" oleh Intel sampai dia jadi werewolf terakhir.</p>
+                            <hr class="border-gray-600">
+                            <p><b class="text-yellow-400">LUNATIC:</b> Menang jika divote keluar oleh warga.</p>
+                            <p><b class="text-yellow-400">INFECTED:</b> Tim Baik awalnya. Jadi Werewolf jika diserang Syndicate.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-blue-400 mr-2">bedtime</span> 3. Fase Malam</h4>
+                        <p class="mb-2">Ikuti input di layar dari atas ke bawah:</p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><b>Input Slacker:</b> Pilih siapa yang diganggu. Skill orang itu gagal malam ini.</li>
+                            <li><b>Input Private Eye:</b> Pilih siapa yang dilacak. 
+                                <br><i class="text-xs text-gray-400">Catatan Host: Kamu harus beri kode tangan ke Private Eye (Tunjuk siapa yg dikunjungi, kode 'Tidur' (jika di rumah), ATAU kode 'X' jika diblokir Slacker.</i>
+                            </li>
+                            <li><b>Input Intel:</b> Pilih siapa yang dicek.
+                                <br><i class="text-xs text-gray-400">Catatan Host: Beri kode 'V' untuk Baik, 'W' untuk Jahat, ATAU kode 'X' jika diblokir Slacker.</i>
+                            </li>
+                            <li><b>Input Werewolf:</b> Pilih korban.</li>
+                            <li><b>Resolve Night:</b> Tekan tombol. App menghitung semuanya (Proteksi, Blokir, Infeksi, dll) dan memberi hasil.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-800 p-4 rounded-xl border border-gray-700">
+                        <h4 class="text-white font-bold text-lg mb-2 flex items-center"><span class="material-symbols-outlined text-purple-400 mr-2">stars</span> 4. Event Spesial</h4>
+                        <p class="mb-3 text-xs text-gray-400">Peran ini memicu popup khusus. Ini cara mengaturnya:</p>
+                        
+                        <div class="mb-4">
+                            <strong class="text-red-400 block border-b border-gray-600 mb-1">🎯 SNIPER MATI</strong>
+                            <p>Jika Sniper mati (Malam atau Siang), popup muncul: <b>"Sniper Revenge!"</b></p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>Tanya pemain Sniper asli: <i>"Siapa yang kamu tembak?"</i></li>
+                                <li>Pilih korban itu di menu dropdown App.</li>
+                                <li>Tekan <b>SHOOT</b>. Korban langsung tereliminasi.</li>
+                            </ol>
+                        </div>
+
+                        <div class="mb-4">
+                            <strong class="text-yellow-400 block border-b border-gray-600 mb-1">🎲 GAMBLER DIVOTE</strong>
+                            <p>Jika kota mengeksekusi Gambler, popup muncul: <b>"Gambler's Bet"</b>.</p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>Gambler klaim Role spesifik pada Pemain spesifik. (cth: <i>"Aku taruhan Budi itu Werewolf!"</i>).</li>
+                                <li>Kamu (Host) cek role Budi.</li>
+                                <li><b>Jika Benar:</b> Klik <b>CORRECT</b>. Gambler hidup, Budi mati.</li>
+                                <li><b>Jika Salah:</b> Klik <b>WRONG</b>. Gambler mati.</li>
+                            </ol>
+                        </div>
+
+                        <div>
+                            <strong class="text-purple-400 block border-b border-gray-600 mb-1">💻 HACKER BERAKSI</strong>
+                            <p>Jika ada pemain mati, bagian Hacker muncul di Aksi Malam.</p>
+                            <ol class="list-decimal pl-5 mt-1 text-gray-300">
+                                <li>Berikan HP ke Hacker.</li>
+                                <li>Dia pilih <b>Akun Mati</b> (Kuburan).</li>
+                                <li>Dia pilih: <b>RECOVER</b> (Hidupkan pemain) atau <b>IDENTITY THEFT</b> (Ambil role itu).</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                ` 
+            }
+        };
+
+        function t(key) { return DICTIONARY[currentLang][key] || key; }
+
+        function toggleLanguage() {
+            const oldLang = currentLang;
+            currentLang = currentLang === 'en' ? 'id' : 'en';
+            document.getElementById('lang-text').innerText = currentLang === 'en' ? 'EN' : 'ID';
+            document.getElementById('lang-icon').innerText = currentLang === 'en' ? '🇺🇸' : '🇮🇩';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(DICTIONARY[currentLang][key]) el.innerText = DICTIONARY[currentLang][key];
+            });
+            
+            const oldDefaultName = DICTIONARY[oldLang].ui_players;
+            const newDefaultName = DICTIONARY[currentLang].ui_players;
+            
+            gameState.players.forEach((p, i) => {
+                if (p.name === `${oldDefaultName} ${i+1}`) {
+                    p.name = `${newDefaultName} ${i+1}`;
+                }
+            });
+
+            if (!document.getElementById('setup-screen').classList.contains('hidden')) {
+                document.getElementById('player-inputs').innerHTML = gameState.players.map((p,i) => `
+                <input type="text" value="${p.name}" placeholder="${getDefaultName(i)}" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-indigo-500 outline-none" onchange="updateName('${p.id}', this.value)">
+                `).join('');
+                renderRoleConfig();
+            }
+
+            if (gameState.phase !== 'SETUP') renderGameScreen(); 
+            if (!document.getElementById('role-assignment-screen').classList.contains('hidden')) renderAssignmentList();
+        }
+
+        // --- ROLE DATA & IMAGES (MODERN THEME) ---
+        // Mapping NEW IDs to Files
+        const ROLE_IMAGES = {
+            'CITIZEN': 'Citizen.webp',
+            'WEREWOLF': 'Werewolf.webp',
+            'INTEL': 'Intel.webp',
+            'MASCOT': 'Mascot.webp',
+            'IMPOSTER': 'Imposter.webp',
+            'LUNATIC': 'Lunatic.webp',
+            'BODYGUARD': 'Bodyguard.webp',
+            'TOUGH_GUY': 'Tough_Guy.webp',
+            'SNIPER': 'Sniper.webp',
+            'GAMBLER': 'Gambler.webp',
+            'SLACKER': 'Slacker.webp',
+            'BESTIE': 'Bestie.webp', 
+            'GODFATHER': 'Godfather.webp',
+            'INFECTED': 'Infected.webp',
+            'HACKER': 'Hacker.webp',
+            'PRIVATE_EYE': 'Private_Eye.webp'
+        };
+
+        const ROLES_META = [
+            { id: 'CITIZEN', team: 'VILLAGER', icon: 'headphones', isUnique: false }, 
+            { id: 'WEREWOLF', team: 'Werewolf', icon: 'pets', isUnique: false },
+            { id: 'INTEL', team: 'VILLAGER', icon: 'tablet_mac', isUnique: true },
+            { id: 'MASCOT', team: 'VILLAGER', icon: 'theater_comedy', isUnique: false }, 
+            { id: 'IMPOSTER', team: 'Werewolf', icon: 'business_center', isUnique: false }, 
+            { id: 'LUNATIC', team: 'SOLO', icon: 'psychology_alt', isUnique: true }, 
+            { id: 'BODYGUARD', team: 'VILLAGER', icon: 'local_police', isUnique: true }, 
+            { id: 'TOUGH_GUY', team: 'VILLAGER', icon: 'fitness_center', isUnique: false }, 
+            { id: 'SNIPER', team: 'VILLAGER', icon: 'my_location', isUnique: true }, 
+            { id: 'GAMBLER', team: 'VILLAGER', icon: 'casino', isUnique: true }, 
+            { id: 'SLACKER', team: 'VILLAGER', icon: 'gamepad', isUnique: true }, 
+            { id: 'BESTIE', team: 'VILLAGER', icon: 'diversity_1', isUnique: false }, 
+            { id: 'GODFATHER', team: 'Werewolf', icon: 'chair', isUnique: true }, 
+            { id: 'INFECTED', team: 'VILLAGER', icon: 'coronavirus', isUnique: false }, 
+            { id: 'HACKER', team: 'VILLAGER', icon: 'terminal', isUnique: true },
+            { id: 'PRIVATE_EYE', team: 'VILLAGER', icon: 'visibility', isUnique: true } 
+        ];
+
+        const getRole = (id) => {
+            const meta = ROLES_META.find(r => r.id === id);
+            if (!meta) return null;
+            return {
+                ...meta,
+                name: t(`role_${id.toLowerCase()}_name`),
+                description: t(`role_${id.toLowerCase()}_desc`)
+            };
+        };
+
+        const ROLE_RECOMMENDATIONS = {
+            6: ['WEREWOLF', 'WEREWOLF', 'INTEL', 'BODYGUARD', 'MASCOT', 'CITIZEN'],
+            7: ['WEREWOLF', 'WEREWOLF', 'INTEL', 'BODYGUARD', 'MASCOT', 'CITIZEN', 'CITIZEN'],
+            8: ['WEREWOLF', 'WEREWOLF', 'INTEL', 'BODYGUARD', 'MASCOT', 'HACKER', 'CITIZEN', 'CITIZEN'],
+            10: ['WEREWOLF', 'WEREWOLF', 'IMPOSTER', 'INTEL', 'BODYGUARD', 'SNIPER', 'MASCOT', 'HACKER', 'CITIZEN', 'CITIZEN'],
+            12: ['WEREWOLF', 'WEREWOLF', 'GODFATHER', 'INTEL', 'BODYGUARD', 'SNIPER', 'MASCOT', 'HACKER', 'LUNATIC', 'TOUGH_GUY', 'CITIZEN', 'CITIZEN'],
+            15: ['WEREWOLF', 'IMPOSTER', 'GODFATHER', 'INFECTED', 'INTEL', 'BODYGUARD', 'SNIPER', 'SLACKER', 'HACKER', 'LUNATIC', 'MASCOT', 'TOUGH_GUY', 'BESTIE', 'BESTIE', 'GAMBLER'],
+            16: ['WEREWOLF', 'IMPOSTER', 'GODFATHER', 'INFECTED', 'INTEL', 'BODYGUARD', 'SNIPER', 'SLACKER', 'HACKER', 'LUNATIC', 'MASCOT', 'TOUGH_GUY', 'BESTIE', 'BESTIE', 'GAMBLER', 'PRIVATE_EYE']
+        };
+
+        let gameState = {
+            players: [], rolesConfig: {}, phase: 'SETUP', nightNumber: 1, 
+            actionLog: [], deathPool: [], deathsLastCycle: [], revivedPlayer: null, 
+            totalPlayers: 10, revealIndex: 0, nightActions: { hackerAwake: false },
+            hackerSelection: null, dayTimer: 300, timerInterval: null, timerRunning: false,
+            lastTargets: { BODYGUARD: null, SLACKER: null },
+            nightProtection: null, gameEnded: false, gamblerTarget: null
+        };
+
+        const getPlayer = (id) => gameState.players.find(p => p.id === id);
+        const getDefaultName = (i) => `${t('ui_players')} ${i + 1}`;
+        
+        function showModal(title, body, footer='') {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-title').style.display = title ? 'block' : 'none';
+            document.getElementById('modal-body').innerHTML = body;
+            const f = document.getElementById('modal-footer');
+            if(footer) { f.innerHTML=footer; f.classList.remove('hidden'); } else { f.classList.add('hidden'); }
+            document.getElementById('universal-modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('universal-modal').classList.add('hidden'); }
+        function scrollToTop() { window.scrollTo(0,0); }
+
+        function openHelpModal() {
+            const content = t('help_guide_html');
+            showModal('', content, `<button onclick="closeModal()" class="w-full bg-indigo-600 py-3 rounded-lg text-white font-bold">${t('ui_close')}</button>`);
+        }
+
+        function openSupportModal() {
+            document.getElementById('support-modal').classList.remove('hidden');
+        }
+
+        // --- MENU TOGGLE FUNCTION ---
+        let menuOpen = false;
+        function toggleMenu() {
+            menuOpen = !menuOpen;
+            const mainBtn = document.getElementById('btn-main');
+            const subs = ['btn-help', 'btn-contact', 'btn-support'];
+            
+            mainBtn.style.transform = menuOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+            
+            subs.forEach((id, index) => {
+                const el = document.getElementById(id);
+                if (menuOpen) {
+                    el.classList.remove('hidden');
+                    setTimeout(() => {
+                        el.classList.remove('scale-90', 'opacity-0');
+                    }, index * 50);
+                } else {
+                    el.classList.add('scale-90', 'opacity-0');
+                    setTimeout(() => {
+                        el.classList.add('hidden');
+                    }, 200);
+                }
+            });
+        }
+
+        // --- PRELOAD FUNCTION ---
+        function preloadImages() {
+            Object.values(ROLE_IMAGES).forEach(filename => {
+                const img = new Image();
+                img.src = filename;
+            });
+        }
+
+        function initializeGame() {
+            preloadImages(); 
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.innerText = t(el.getAttribute('data-i18n'));
+            });
+            const playerCountEl = document.getElementById('player-count');
+            if (playerCountEl) {
+                setupPlayerFields(parseInt(playerCountEl.value));
+            }
+        }
+        function adjustCount(d) { 
+            const el = document.getElementById('player-count'); 
+            el.value = parseInt(el.value)+d; 
+            validatePlayerCount(el); 
+        }
+        function validatePlayerCount(el) {
+            let v = parseInt(el.value); if(isNaN(v)||v<6) v=6; if(v>30) v=30; el.value = v;
+            setupPlayerFields(v);
+        }
+        function setupPlayerFields(count) {
+            gameState.totalPlayers = count;
+            const newP = [];
+            for(let i=0; i<count; i++) {
+                const pid = `p${i+1}`;
+                const ex = gameState.players.find(p=>p.id===pid);
+                newP.push(ex || {id:pid, name:getDefaultName(i), currentRole:null, isAlive:true, isRoleLocked:false, immuneToDeath:0, hasUsedAbility:false});
+            }
+            gameState.players = newP;
+            document.getElementById('player-inputs').innerHTML = gameState.players.map((p,i) => `
+                <input type="text" value="${p.name}" placeholder="${getDefaultName(i)}" class="w-full p-3 bg-gray-900 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-indigo-500 outline-none" onchange="updateName('${p.id}', this.value)">
+            `).join('');
+            updateCounts(); renderRoleConfig();
+        }
+        function updateName(pid, val) { 
+            const index = parseInt(pid.substr(1)) - 1;
+            getPlayer(pid).name = val.trim() || getDefaultName(index);
+        }
+        function applyRecommendedRoles() {
+            const counts = Object.keys(ROLE_RECOMMENDATIONS).map(Number).sort((a,b)=>a-b);
+            let best = counts[0];
+            for(let c of counts) { if(c <= gameState.totalPlayers) best = c; }
+            gameState.rolesConfig = {};
+            ROLE_RECOMMENDATIONS[best].forEach(r => gameState.rolesConfig[r] = (gameState.rolesConfig[r]||0)+1);
+            const current = Object.values(gameState.rolesConfig).reduce((a,b)=>a+b,0);
+            if(current < gameState.totalPlayers) gameState.rolesConfig['CITIZEN'] = (gameState.rolesConfig['CITIZEN']||0) + (gameState.totalPlayers - current);
+            renderRoleConfig(); updateCounts();
+        }
+        function renderRoleConfig() {
+            document.getElementById('role-config-grid').innerHTML = ROLES_META.map(meta => {
+                const r = getRole(meta.id);
+                const c = gameState.rolesConfig[r.id]||0;
+                const border = c>0 ? (r.team==='Werewolf'?'border-red-500 bg-red-900/20':'border-green-500 bg-green-900/20') : 'border-gray-700';
+                return `<div class="p-3 rounded-lg border ${border} flex justify-between items-center cursor-pointer hover:bg-gray-800/50 transition" onclick="showRoleDetails('${r.id}')">
+                    <div class="flex items-center"><span class="material-symbols-outlined mr-2 text-gray-400">${r.icon}</span><span class="font-bold text-sm text-gray-200">${r.name}</span></div>
+                    <div class="flex items-center bg-gray-900 rounded-lg"><button onclick="event.stopPropagation(); modRole('${r.id}',-1)" class="px-3 py-2 bg-gray-700 hover:bg-gray-600">-</button><span class="w-8 text-center font-bold">${c}</span><button onclick="event.stopPropagation(); modRole('${r.id}',1)" class="px-3 py-2 bg-gray-700 hover:bg-gray-600">+</button></div>
+                </div>`;
+            }).join('');
+        }
+        function modRole(id, d) {
+            let n = (gameState.rolesConfig[id]||0)+d;
+            if(n<0) n=0; if(getRole(id).isUnique && n>1) n=1;
+            gameState.rolesConfig[id] = n; renderRoleConfig(); updateCounts();
+        }
+        function updateCounts() {
+            const t = Object.values(gameState.rolesConfig).reduce((a,b)=>a+b,0);
+            document.getElementById('roles-sum').innerText = t;
+            document.getElementById('players-count-match').innerText = gameState.totalPlayers;
+            document.getElementById('start-game-btn').disabled = t !== gameState.totalPlayers;
+        }
+
+        // ASSIGNMENT
+        function goToAssignment() {
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('role-assignment-screen').classList.remove('hidden');
+            renderAssignmentList();
+            scrollToTop();
+        }
+        function renderAssignmentList() {
+            const assignedCounts = {};
+            gameState.players.forEach(p => { if(p.isRoleLocked && p.currentRole) assignedCounts[p.currentRole] = (assignedCounts[p.currentRole]||0)+1; });
+            document.getElementById('manual-assign-list').innerHTML = gameState.players.map(p => {
+                let opts = `<option value="">${t('ui_random')}</option>`;
+                ROLES_META.forEach(meta => {
+                    const r = getRole(meta.id);
+                    const totalCfg = gameState.rolesConfig[r.id] || 0;
+                    const used = assignedCounts[r.id] || 0;
+                    if(totalCfg > used || (p.isRoleLocked && p.currentRole === r.id)) {
+                        opts += `<option value="${r.id}" ${p.currentRole === r.id ? 'selected' : ''}>${r.name}</option>`;
+                    }
+                });
+                return `<div class="flex items-center justify-between bg-gray-700 p-3 rounded-lg border ${p.isRoleLocked ? 'border-indigo-500' : 'border-gray-600'}"><span class="font-bold text-white truncate w-1/3">${p.name}</span><select class="bg-gray-900 text-white p-2 rounded w-1/2 border border-gray-600" onchange="lockRole('${p.id}', this.value)">${opts}</select></div>`;
+            }).join('');
+        }
+        function lockRole(pid, rid) {
+            const p = getPlayer(pid); p.currentRole = rid || null; p.isRoleLocked = !!rid; renderAssignmentList();
+        }
+        function finalizeAssignment() {
+            let pool = [];
+            Object.entries(gameState.rolesConfig).forEach(([id, n]) => { for(let i=0; i<n; i++) pool.push(id); });
+            gameState.players.filter(p => p.isRoleLocked).forEach(p => { const idx = pool.indexOf(p.currentRole); if(idx > -1) pool.splice(idx, 1); });
+            pool.sort(()=>Math.random()-0.5);
+            gameState.players.forEach(p => { if(!p.isRoleLocked) p.currentRole = pool.pop(); if(p.currentRole==='TOUGH_GUY') p.immuneToDeath = 1; });
+            document.getElementById('role-assignment-screen').classList.add('hidden');
+            window.scrollTo(0,0);
+            gameState.revealIndex = 0; renderReveal();
+        }
+
+        // REVEAL
+        function renderReveal() {
+            const screen = document.getElementById('game-tracking-screen');
+            screen.classList.remove('hidden');
+            screen.className = "fixed inset-0 z-50 bg-[#111827] flex flex-col items-center justify-center p-4";
+
+            if(gameState.revealIndex >= gameState.totalPlayers) { gameState.phase = 'NIGHT_1_ACTIONS'; renderGameScreen(); return; }
+            const p = gameState.players[gameState.revealIndex];
+            
+            screen.innerHTML = `
+                <div class="bg-gray-800 p-8 rounded-2xl border border-gray-600 text-center w-full max-w-md shadow-2xl fade-in">
+                    <h3 class="text-gray-400 mb-2 font-bold uppercase tracking-widest text-sm" data-i18n="ui_reveal_pass">${t('ui_reveal_pass')}</h3>
+                    <h2 class="text-4xl font-black text-white mb-8 truncate">${p.name}</h2>
+                    <button onclick="showSecret('${p.id}', true)" class="w-full bg-indigo-600 active:bg-indigo-500 text-white text-xl font-bold py-6 rounded-xl shadow-lg border border-indigo-400" data-i18n="ui_tap_reveal">${t('ui_tap_reveal')}</button>
+                </div>`;
+        }
+
+        function getRoleVisualHTML(roleId, isReveal) {
+            const r = getRole(roleId);
+            let color = r.team==='Werewolf'?'text-red-500':(r.team==='SOLO'?'text-yellow-400':'text-green-400');
+            let borderColor = r.team==='Werewolf'?'border-red-500':(r.team==='SOLO'?'border-yellow-500':'border-green-500');
+            let gradient = 'from-gray-800 to-indigo-900'; 
+            if (r.team === 'Werewolf') gradient = 'from-gray-800 to-red-900';
+            if (r.team === 'SOLO') gradient = 'from-gray-800 to-yellow-900';
+
+            const imageUrl = ROLE_IMAGES[roleId];
+            if (isReveal && imageUrl) {
+                return `
+                <div class="relative group mb-6">
+                    <img src="${imageUrl}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'" class="w-64 h-64 object-cover rounded-2xl shadow-2xl border-4 ${borderColor} transform transition duration-500 hover:scale-105">
+                    <div style="display:none" class="w-64 h-64 rounded-2xl border-4 ${borderColor} bg-gradient-to-br ${gradient} flex items-center justify-center shadow-2xl relative overflow-hidden transform transition duration-500 hover:scale-105">
+                         <span class="material-symbols-outlined text-9xl ${color} relative z-10 drop-shadow-lg">${r.icon}</span>
+                    </div>
+                </div>`;
+            } else {
+                return `
+                <div class="w-64 h-64 mb-6 rounded-2xl border-4 ${borderColor} bg-gradient-to-br ${gradient} flex items-center justify-center shadow-2xl relative overflow-hidden transform transition duration-500 hover:scale-105">
+                    <div class="absolute w-48 h-48 bg-white/5 rounded-full blur-xl"></div>
+                    <span class="material-symbols-outlined text-9xl ${color} relative z-10 drop-shadow-lg">${r.icon}</span>
+                </div>`;
+            }
+        }
+
+        function showSecret(pid, isReveal) {
+            const p = getPlayer(pid);
+            const r = getRole(p.currentRole);
+            const ov = document.getElementById('role-reveal-overlay');
+            let name = r.name;
+            let color = r.team==='Werewolf'?'text-red-500':(r.team==='SOLO'?'text-yellow-400':'text-green-400');
+            
+            if(!isReveal) {
+                if(p.currentRole==='GODFATHER') name = p.isWolfKingActive ? `${t('role_werewolf_name')} (GF)` : t('role_godfather_name');
+                if(p.currentRole==='INFECTED') name = p.currentRole==='WEREWOLF' ? `${t('role_werewolf_name')} (${t('role_infected_name')})` : t('role_infected_name');
+            }
+
+            const visualHTML = getRoleVisualHTML(p.currentRole, isReveal);
+
+            let extra = '';
+            const isFullPackMember = p.currentRole === 'WEREWOLF' || p.currentRole === 'IMPOSTER';
+            if (isReveal && isFullPackMember) {
+                const mates = gameState.players
+                    .filter(x => x.id !== pid && ['WEREWOLF', 'IMPOSTER'].includes(x.currentRole) && x.isAlive)
+                    .map(x => x.name);
+                if(mates.length) extra = `<div class="mt-4 w-full p-3 bg-red-900/40 border border-red-500 rounded-xl text-red-200 text-sm font-bold shadow-inner">${t('ui_group')}: ${mates.join(', ')}</div>`;
+            }
+            
+            if (isReveal && p.currentRole === 'BESTIE') {
+                 const mates = gameState.players
+                    .filter(x => x.id !== pid && x.currentRole === 'BESTIE' && x.isAlive)
+                    .map(x => x.name);
+                 if(mates.length) extra += `<div class="mt-4 w-full p-3 bg-blue-900/40 border border-blue-500 rounded-xl text-blue-200 text-sm font-bold shadow-inner">${t('ui_besties')}: ${mates.join(', ')}</div>`;
+            }
+
+            ov.innerHTML = `
+                <div class="w-full max-w-md bg-gray-900 border border-gray-700 rounded-3xl p-8 text-center relative shadow-2xl flex flex-col items-center max-h-[90vh] overflow-y-auto">
+                    ${visualHTML}
+                    <h1 class="role-big-text ${color} mb-2 break-words leading-tight filter drop-shadow-md whitespace-nowrap">${name}</h1>
+                    <p class="text-gray-300 text-lg font-medium leading-relaxed italic border-t border-gray-700 pt-4 mt-2 w-full">"${r.description}"</p>
+                    ${extra}
+                    <button onclick="${isReveal?'nextReveal()':'hideOverlay()'}" class="mt-8 w-full bg-gray-800 hover:bg-gray-700 border border-gray-500 py-4 rounded-xl text-xl font-bold text-white shadow-lg transition active:scale-95 flex justify-center items-center gap-2">
+                        <span>${isReveal?t('ui_hide_next'):t('ui_close')}</span>
+                        <span class="material-symbols-outlined">${isReveal?'arrow_forward':'close'}</span>
+                    </button>
+                </div>`;
+            ov.classList.remove('hidden');
+        }
+
+        function nextReveal() { document.getElementById('role-reveal-overlay').classList.add('hidden'); gameState.revealIndex++; renderReveal(); }
+        function hideOverlay() { document.getElementById('role-reveal-overlay').classList.add('hidden'); }
+
+        // MAIN GAME
+        function renderGameScreen() {
+            const screen = document.getElementById('game-tracking-screen');
+            screen.className = "fade-in pb-20"; 
+            screen.style = "";
+
+            const isNight = gameState.phase.includes('ACTIONS');
+            const header = isNight ? `${t('ui_night_header')} ${gameState.nightNumber}` : `${t('ui_day_header')} ${gameState.nightNumber}`;
+            const bg = isNight ? 'bg-indigo-900/90' : 'bg-yellow-900/90';
+            
+            let html = `
+            <div class="fixed top-0 left-0 w-full ${bg} backdrop-blur-md z-30 shadow-lg px-4 py-3 flex justify-between items-center pr-24">
+                <h2 class="text-xl font-bold text-white flex items-center"><span class="material-symbols-outlined mr-2">${isNight?'bedtime':'wb_sunny'}</span> ${header}</h2>
+                <div id="timer" class="font-mono text-xl font-bold text-white cursor-pointer" onclick="openTimerModal()">${fmtTime(gameState.dayTimer)}</div>
+            </div>
+            <div class="h-16"></div>
+            <div class="space-y-6 pb-20">`;
+
+            if(isNight) {
+                html += `<div class="bg-gray-800 rounded-xl border border-indigo-500/50 shadow-lg">
+                    <div class="p-4 bg-indigo-900/20 border-b border-indigo-500/20 font-bold text-indigo-300">${t('ui_night_actions')}</div>
+                    <div class="p-4 space-y-6">
+                        ${renderNightInputs()}
+                        <button onclick="resolveNight()" class="w-full bg-indigo-600 active:bg-indigo-500 text-white py-4 rounded-xl font-bold text-lg shadow-lg mt-4">${t('ui_resolve_night')}</button>
+                    </div>
+                </div>`;
+            } else {
+                let dMsg = gameState.deathsLastCycle.length ? `${t('log_died')} ${gameState.deathsLastCycle.map(id=>getPlayer(id).name).join(', ')}` : t('log_no_one_died');
+                if(gameState.revivedPlayer) dMsg += `<br><span class="text-emerald-400">${t('log_miracle')} ${getPlayer(gameState.revivedPlayer).name} ${t('log_revived')}</span>`;
+                
+                let dayActions = '';
+                if (gameState.gameEnded) {
+                    dayActions = `<button onclick="location.reload()" class="col-span-2 bg-indigo-600 hover:bg-indigo-500 text-white py-4 rounded-xl font-bold text-xl shadow-lg">${t('ui_start_new_game')}</button>`;
+                } else {
+                    dayActions = `<button onclick="openVoteModal()" class="bg-red-600 text-white py-3 rounded-xl font-bold">${t('ui_start_vote')}</button>
+                                  <button onclick="advancePhase()" class="bg-gray-700 text-white py-3 rounded-xl font-bold">${t('ui_end_day')}</button>`;
+                }
+
+                html += `<div class="bg-gray-800 rounded-xl border border-yellow-500/50 shadow-lg text-center p-6">
+                    <p class="text-gray-400 text-sm mb-2">${t('ui_morning_report')}</p>
+                    <p class="text-2xl font-bold text-white mb-6">${dMsg}</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${dayActions}
+                    </div>
+                </div>`;
+            }
+
+            html += `<div><h3 class="text-gray-400 font-bold text-xs uppercase tracking-wider mb-2 px-1">${t('ui_players')}</h3><div class="grid grid-cols-2 gap-3">${renderPlayers()}</div></div>`;
+            html += `<div class="bg-gray-900 rounded-xl p-4 border border-gray-700"><h3 class="text-gray-500 text-xs font-bold uppercase mb-2">${t('ui_logs')}</h3><div class="h-32 overflow-y-auto text-sm font-mono text-gray-400 space-y-1">${gameState.actionLog.slice().reverse().map(l=>`<div><span class="${l.t==='N'?'text-indigo-400':'text-yellow-400'}">[${l.t}${l.n}]</span> ${l.m}</div>`).join('')}</div></div>`;
+            screen.innerHTML = html + `</div>`;
+        }
+
+        function renderNightInputs() {
+            if(gameState.gameEnded) return `<div class="text-center text-gray-400 py-4">${t('ui_game_over')}</div>`;
+            let html = '';
+            
+            // ORDER: Slacker -> Intel -> Bodyguard -> Private Eye -> Werewolf -> Hacker
+            const drunkard = gameState.players.find(p => p.isAlive && p.currentRole === 'SLACKER');
+            if(drunkard) html += makeAction('SLACKER', `${getRole('SLACKER').name} (${drunkard.name})`, 'gamepad', t('act_check'));
+            
+            const intel = gameState.players.find(p => p.isAlive && p.currentRole === 'INTEL');
+            if(intel) html += makeAction('INTEL', `${getRole('INTEL').name} (${intel.name})`, 'tablet_mac', t('act_check'));
+
+            const bodyguard = gameState.players.find(p => p.isAlive && p.currentRole === 'BODYGUARD');
+            if(bodyguard) html += makeAction('BODYGUARD', `${getRole('BODYGUARD').name} (${bodyguard.name})`, 'local_police', t('act_check'));
+            
+            const pe = gameState.players.find(p => p.isAlive && p.currentRole === 'PRIVATE_EYE');
+            if(pe) html += makeAction('PRIVATE_EYE', `${getRole('PRIVATE_EYE').name} (${pe.name})`, 'visibility', t('act_track'));
+
+            if(gameState.players.some(p=>p.isAlive && (getRole(p.currentRole).team==='Werewolf' || (p.currentRole==='GODFATHER'&&p.isWolfKingActive)))) {
+                html += makeAction('WEREWOLF', t('role_werewolf_name'), 'skull', t('act_kill'));
+            }
+
+            const hacker = gameState.players.find(p=>p.currentRole==='HACKER');
+            if(hacker && hacker.isAlive && !hacker.hasUsedAbility && gameState.deathPool.length > 0) {
+                html += `<div class="flex items-center justify-between bg-gray-700/50 p-3 rounded-lg border border-purple-500/30">
+                    <label class="text-purple-300 font-bold flex items-center"><span class="material-symbols-outlined mr-2">terminal</span> Hacker (${hacker.name})</label>
+                    <div class="flex bg-gray-900 rounded-lg p-1">
+                        <button onclick="toggleHacker(false)" id="n-no" class="px-3 py-1 rounded bg-gray-700 text-white">NO</button>
+                        <button onclick="toggleHacker(true)" id="n-yes" class="px-3 py-1 rounded text-gray-500">YES</button>
+                    </div>
+                </div>`;
+            }
+            return html;
+        }
+
+        function makeAction(role, label, icon, btnLabel) {
+            const actor = gameState.players.find(p => p.currentRole === role && p.isAlive);
+            const lastTargetId = gameState.lastTargets[role];
+            const opts = gameState.players.filter(p => {
+                if (!p.isAlive) return false;
+                if (role === 'WEREWOLF') { if(['WEREWOLF','IMPOSTER'].includes(p.currentRole)) return false; }
+                if ((role === 'INTEL' || role === 'SLACKER') && actor && p.id === actor.id) return false;
+                if ((role === 'BODYGUARD' || role === 'SLACKER') && p.id === lastTargetId) return false;
+                return true;
+            }).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            let btn = '';
+            if(role === 'INTEL') btn = `<button onclick="checkIntel()" class="ml-2 bg-blue-600 text-white px-3 rounded font-bold flex items-center"><span class="material-symbols-outlined text-sm mr-1">tablet_mac</span> ${t('act_check')}</button>`;
+            else if (role === 'WEREWOLF') btn = `<button onclick="lockWolf()" class="ml-2 bg-red-900 text-red-200 px-3 rounded font-bold flex items-center border border-red-700"><span class="material-symbols-outlined text-sm mr-1">lock</span> ${t('act_lock')}</button>`;
+            else if (role === 'PRIVATE_EYE') btn = `<button onclick="checkPrivateEye()" class="ml-2 bg-indigo-600 text-white px-3 rounded font-bold flex items-center"><span class="material-symbols-outlined text-sm mr-1">visibility</span> ${t('act_track')}</button>`;
+
+            let subtext = "";
+            if((role === 'BODYGUARD' || role === 'SLACKER') && lastTargetId) {
+                const lp = getPlayer(lastTargetId);
+                if(lp) subtext = `<span class="text-[10px] text-red-400 ml-1">(${t('act_cooldown')}: ${lp.name})</span>`;
+            }
+            return `<div class="night-action-item"><label class="text-gray-400 text-xs font-bold uppercase mb-1 block">${label} ${subtext}</label><div class="flex"><div class="relative flex-grow"><select id="target-${role}" class="w-full bg-gray-700 border border-gray-600 text-white py-3 px-3 rounded-lg appearance-none"><option value="">Select Target...</option>${opts}</select><span class="material-symbols-outlined absolute right-3 top-3 text-gray-400 pointer-events-none">expand_more</span></div>${btn}</div></div>`;
+        }
+
+        function checkIntel() {
+            const intel = gameState.players.find(p => p.currentRole === 'INTEL' && p.isAlive);
+            const drunkInput = document.getElementById('target-SLACKER');
+            if (intel && drunkInput && drunkInput.value === intel.id) {
+                 showModal(t('act_seer_result'), `<div class="text-center"><h1 class="text-4xl font-bold text-gray-500 mb-2">${t('act_blocked')}</h1><p class="text-red-400 text-lg">${t('act_drunk_target_seer')}</p></div>`, `<button onclick="closeModal()" class="w-full bg-gray-700 text-white py-3 rounded">${t('ui_close')}</button>`);
+                 return;
+            }
+
+            const el = document.getElementById('target-INTEL');
+            if(!el || !el.value) return;
+            const t_player = getPlayer(el.value);
+            const r = getRole(t_player.currentRole);
+            let res = r.team==='Werewolf' ? t('role_werewolf_name') : t('role_citizen_name');
+            if (r.id === 'MASCOT') res = t('role_werewolf_name'); 
+            if (r.id === 'IMPOSTER') res = t('role_citizen_name');
+            if (t_player.currentRole === 'GODFATHER' && !t_player.isWolfKingActive) res = t('role_citizen_name');
+            if (t_player.currentRole === 'INFECTED') res = t('role_citizen_name');
+
+            showModal(t('act_seer_result'), `<div class="text-center"><p class="text-gray-400 mb-2">${t('act_you_checked')} ${t_player.name}...</p><h1 class="text-4xl font-bold ${res===t('role_werewolf_name')?'text-red-500':'text-green-500'}">${res}</h1></div>`, `<button onclick="closeModal()" class="w-full bg-gray-700 text-white py-3 rounded">${t('ui_close')}</button>`);
+        }
+        
+        function checkPrivateEye() {
+            const el = document.getElementById('target-PRIVATE_EYE');
+            if(!el || !el.value) return;
+
+            const peActor = gameState.players.find(p => p.currentRole === 'PRIVATE_EYE' && p.isAlive);
+            const drunkInput = document.getElementById('target-SLACKER');
+            
+            if (peActor && drunkInput && drunkInput.value === peActor.id) {
+                 showModal(t('act_pe_result'), `<div class="text-center"><h1 class="text-4xl font-bold text-gray-500 mb-2">${t('act_blocked')}</h1><p class="text-red-400 text-lg">${t('act_drunk_target_seer').replace('Intel', 'Private Eye')}</p></div>`, `<button onclick="closeModal()" class="w-full bg-gray-700 text-white py-3 rounded">${t('ui_close')}</button>`);
+                 return;
+            }
+            
+            const targetId = el.value;
+            const targetPlayer = getPlayer(targetId);
+            
+            const wolfInput = document.getElementById('target-WEREWOLF');
+            const bgInput = document.getElementById('target-BODYGUARD');
+            const intelInput = document.getElementById('target-INTEL');
+            
+            let visitedId = null;
+            
+            if (targetPlayer.currentRole === 'WEREWOLF' && wolfInput && wolfInput.value) visitedId = wolfInput.value;
+            else if (targetPlayer.currentRole === 'BODYGUARD' && bgInput && bgInput.value) visitedId = bgInput.value;
+            else if (targetPlayer.currentRole === 'SLACKER' && drunkInput && drunkInput.value) visitedId = drunkInput.value;
+            else if (targetPlayer.currentRole === 'INTEL' && intelInput && intelInput.value) visitedId = intelInput.value;
+            
+            if (!visitedId && ['IMPOSTER', 'GODFATHER'].includes(targetPlayer.currentRole) && wolfInput && wolfInput.value) {
+                visitedId = wolfInput.value;
+            }
+
+            let msg = "";
+            if (visitedId) {
+                const visitedPlayer = getPlayer(visitedId);
+                msg = `<span class="text-yellow-400 font-bold">${targetPlayer.name}</span> ${t('act_pe_visit')} <span class="text-indigo-400 font-bold">${visitedPlayer.name}</span>`;
+            } else {
+                 msg = `<span class="text-yellow-400 font-bold">${targetPlayer.name}</span> ${t('act_pe_no_visit')}`;
+            }
+
+            showModal(t('act_pe_result'), `<div class="text-center text-xl text-white py-4">${msg}</div>`, `<button onclick="closeModal()" class="w-full bg-gray-700 text-white py-3 rounded">${t('ui_close')}</button>`);
+        }
+
+        function lockWolf() {
+            const el = document.getElementById('target-WEREWOLF');
+            if(!el || !el.value) return;
+            const t_p = getPlayer(el.value);
+            showModal(t('act_wolf_target_locked'), `<div class="text-center text-red-400 font-bold text-2xl">Target: ${t_p.name}</div>`, `<button onclick="closeModal()" class="w-full bg-gray-700 text-white py-3 rounded">OK</button>`);
+        }
+        function toggleHacker(v) {
+            gameState.nightActions.hackerAwake = v;
+            const btnNo = document.getElementById('n-no');
+            const btnYes = document.getElementById('n-yes');
+            if (btnNo && btnYes) {
+                btnNo.className = v ? "px-3 py-1 rounded text-gray-500" : "px-3 py-1 rounded bg-gray-700 text-white";
+                btnYes.className = v ? "px-3 py-1 rounded bg-purple-600 text-white" : "px-3 py-1 rounded text-gray-500";
+            }
+        }
+        function renderPlayers() {
+            return gameState.players.map(p => {
+                const r = getRole(p.currentRole);
+                let b = 'border-green-600';
+                if(r.team==='Werewolf'||p.currentRole==='GODFATHER'||p.currentRole==='WEREWOLF') b='border-red-600';
+                if(r.team==='SOLO') b='border-yellow-500';
+                if(!p.isAlive) b='border-gray-700';
+                return `<div class="bg-gray-800 rounded-lg border-l-4 ${b} shadow-sm overflow-hidden relative ${!p.isAlive?'opacity-60 grayscale':''}">
+                    <div class="p-3" onclick="showSecret('${p.id}', false)">
+                        <div class="flex justify-between"><div class="font-bold text-white truncate">${p.name} ${p.currentRole==='GODFATHER'&&p.isWolfKingActive?'🔥':''}</div><span class="material-symbols-outlined text-gray-500 text-sm">${r.icon}</span></div>
+                        <div class="text-xs text-gray-400">${r.name}</div>
+                    </div>
+                    ${p.isAlive ? `<div class="grid grid-cols-2 border-t border-gray-700 divide-x divide-gray-700"><button onclick="showInfo('${p.id}')" class="py-2 text-gray-300 text-xs font-bold bg-gray-800 active:bg-gray-700">${t('ui_info')}</button><button onclick="kill('${p.id}')" class="py-2 text-red-400 text-xs font-bold bg-red-900/20 active:bg-red-900">${t('ui_kill')}</button></div>` : `<div class="bg-gray-900/50 py-1 text-center text-[10px] font-bold text-red-500 uppercase">${t('ui_eliminated')}</div>`}
+                </div>`;
+            }).join('');
+        }
+
+        function showInfo(pid) {
+            const p = getPlayer(pid);
+            const r = getRole(p.currentRole);
+            let visualHTML = getRoleVisualHTML(p.currentRole, true); 
+            
+            let color = r.team==='Werewolf'?'text-red-500':(r.team==='SOLO'?'text-yellow-400':'text-green-400');
+            let aliveStatus = p.isAlive ? '<span class="text-green-400">YES</span>' : '<span class="text-red-400">NO</span>';
+            let stolenHtml = p.stolenRole ? `<li>${t('info_stole')} <b>${getRole(p.stolenRole).name}</b></li>` : '';
+
+            const body = `
+                <div class="flex flex-col items-center">
+                    ${visualHTML}
+                    <h1 class="text-3xl font-bold ${color} mb-4 whitespace-nowrap">${r.name}</h1>
+                    <ul class="list-disc pl-5 text-left w-full max-w-xs space-y-2 text-gray-300">
+                        <li>${t('info_alive')} ${aliveStatus}</li>
+                        ${stolenHtml}
+                    </ul>
+                </div>
+            `;
+            showModal(p.name, body, `<button onclick="closeModal()" class="w-full bg-gray-700 py-3 rounded text-white font-bold">${t('ui_close')}</button>`);
+        }
+
+        function showRoleDetails(roleId) {
+            const r = getRole(roleId);
+            let visualHTML = getRoleVisualHTML(roleId, true); 
+            let color = r.team==='Werewolf'?'text-red-500':(r.team==='SOLO'?'text-yellow-400':'text-green-400');
+
+            const body = `
+                <div class="flex flex-col items-center">
+                    ${visualHTML}
+                    <h1 class="text-3xl font-bold ${color} mb-2 whitespace-nowrap">${r.name}</h1>
+                    <p class="text-gray-300 text-center italic">"${r.description}"</p>
+                </div>
+            `;
+            showModal('', body, `<button onclick="closeModal()" class="w-full bg-gray-700 py-3 rounded text-white font-bold">${t('ui_close')}</button>`);
+        }
+
+        // NIGHT RESOLUTION
+        function resolveNight() {
+            const wolfInput = document.getElementById('target-WEREWOLF');
+            const bgInput = document.getElementById('target-BODYGUARD');
+            const drunkInput = document.getElementById('target-SLACKER');
+            const intelInput = document.getElementById('target-INTEL');
+            const peInput = document.getElementById('target-PRIVATE_EYE');
+
+            const acts = { 
+                wolf: wolfInput ? wolfInput.value : null, 
+                bg: bgInput ? bgInput.value : null, 
+                drunk: drunkInput ? drunkInput.value : null,
+                intel: intelInput ? intelInput.value : null,
+                pe: peInput ? peInput.value : null
+            };
+            
+            // HACKER LOGIC: Check if Slacker targeted Hacker
+            const hacker = gameState.players.find(p => p.currentRole === 'HACKER');
+            if(gameState.nightActions.hackerAwake && hacker && hacker.id === acts.drunk) {
+                // Hacker is blocked! Disable awake status and do not show modal
+                gameState.nightActions.hackerAwake = false;
+                gameState.actionLog.push({t:'N', n:gameState.nightNumber, m:t('log_drunk_targeted') + " " + hacker.name + " (" + t('act_blocked') + ")"});
+            }
+
+            if(gameState.nightActions.hackerAwake) {
+                document.getElementById('hacker-private-modal').classList.remove('hidden');
+                hackerStep(1); return;
+            }
+            
+            let logs = [];
+            if(acts.intel) { const st = getPlayer(acts.intel); logs.push(`${t('log_seer_checked')} ${st.name}.`); }
+            if(acts.pe) { const pt = getPlayer(acts.pe); logs.push(`${t('log_pe_tracked')} ${pt.name}.`); }
+            if(acts.drunk) logs.push(`${t('log_drunk_targeted')} ${getPlayer(acts.drunk).name}.`);
+            if(acts.bg) logs.push(`${t('log_bg_protected')} ${getPlayer(acts.bg).name}.`);
+            
+            let dead = [];
+            const bgActor = gameState.players.find(p => p.isAlive && p.currentRole === 'BODYGUARD');
+            const drunkedBG = bgActor && bgActor.id === acts.drunk;
+
+            gameState.lastTargets.SLACKER = acts.drunk;
+            gameState.lastTargets.BODYGUARD = drunkedBG ? null : acts.bg;
+            gameState.nightProtection = drunkedBG ? null : acts.bg; 
+
+            if(acts.wolf) {
+                const activeWolves = gameState.players.filter(p => p.isAlive && (
+                    p.currentRole === 'WEREWOLF' || p.currentRole === 'IMPOSTER' ||
+                    (p.currentRole === 'GODFATHER' && p.isWolfKingActive) ||
+                    (p.currentRole === 'INFECTED' && p.currentRole === 'WEREWOLF') 
+                ));
+                
+                // If Slacker targets ANY active wolf, kill is blocked (Distracted)
+                const drunkedWolf = activeWolves.some(w => w.id === acts.drunk);
+                
+                logs.push(`${t('log_wolves_targeted')} ${getPlayer(acts.wolf).name}.`);
+
+                if(drunkedWolf) logs.push(t('log_kill_blocked_drunk'));
+                else if (acts.wolf === acts.bg && !drunkedBG) logs.push(t('log_kill_blocked_prot'));
+                else {
+                    const v = getPlayer(acts.wolf);
+                    // Tough Guy logic
+                    if(v.currentRole==='TOUGH_GUY' && v.immuneToDeath > 0 && v.id !== acts.drunk) { 
+                        v.immuneToDeath--; 
+                        logs.push(`${t('log_sv_immunity')} ${v.name}.`); 
+                    }
+                    // Infected turns
+                    else if(v.currentRole==='INFECTED') { 
+                        v.currentRole='WEREWOLF'; 
+                        logs.push(`${v.name} ${t('log_cursed_transform')}`); 
+                    }
+                    else { 
+                        dead.push(v); 
+                        logs.push(`${v.name} ${t('log_killed_by_wolves')}`); 
+                    }
+                }
+            }
+            gameState.actionLog.push({t:'N', n:gameState.nightNumber, m:logs.join(' ')});
+            gameState.deathsLastCycle = [];
+            
+            dead.forEach(p => {
+                p.isAlive = false; 
+                gameState.deathPool.push(p.id); 
+                gameState.deathsLastCycle.push(p.id);
+                if(p.currentRole==='SNIPER' && p.id!==acts.drunk) {
+                    const targets = gameState.players.filter(pl=>pl.isAlive).map(pl=>`<option value="${pl.id}">${pl.name}</option>`).join('');
+                    // Pass true because this is a Night Death (Werewolf Kill)
+                    showModal(t('hunter_died'), `<p class="mb-2">${t('hunter_shoot_prompt')}</p><select id="hunter-target" class="w-full p-2 bg-gray-900 text-white mb-4 rounded">${targets}</select>`, `<button onclick="hunterShot(true)" class="w-full bg-red-600 py-3 text-white font-bold rounded">${t('hunter_shoot_btn')}</button>`);
+                }
+            });
+            checkWolfKing(); checkWin(); advancePhase();
+        }
+
+        function hunterShot(isNightShot) {
+            const el = document.getElementById('hunter-target');
+            if(el && el.value) { 
+                const tid = el.value;
+                const target = getPlayer(tid);
+                const logType = isNightShot ? 'N' : 'D';
+                
+                // If it is a Night Shot (Sniper died to Werewolf), respect Bodyguard protection.
+                // If it is a Day Shot (Sniper Lynched), ignore Bodyguard (as protection wears off at dawn).
+                if (isNightShot && gameState.nightProtection === tid) {
+                    gameState.actionLog.push({t:logType, n:gameState.nightNumber, m:`${target.name} ${t('log_hunter_shot_blocked')}`});
+                }
+                else if (target.currentRole === 'TOUGH_GUY' && target.immuneToDeath > 0 && target.id !== gameState.lastTargets.SLACKER) {
+                    target.immuneToDeath--;
+                    gameState.actionLog.push({t:logType, n:gameState.nightNumber, m:`${target.name} ${t('log_sv_survived_hunter')}`});
+                }
+                else {
+                    target.isAlive = false; 
+                    gameState.deathPool.push(tid); 
+                    if(isNightShot) gameState.deathsLastCycle.push(tid);
+                    gameState.actionLog.push({t:logType, n:gameState.nightNumber, m:`${target.name} ${t('log_killed_by_hunter')}`});
+                }
+            }
+            closeModal();
+            checkWolfKing(); checkWin(); renderGameScreen();
+        }
+
+        function hackerStep(s) { [1,2,3,4].forEach(i=>document.getElementById(`hacker-step-${i}`).classList.add('hidden')); document.getElementById(`hacker-step-${s}`).classList.remove('hidden'); }
+        function hackerStartTurn() {
+            // Find Hacker Player and set name
+            const hacker = gameState.players.find(p => p.currentRole === 'HACKER');
+            if(hacker) document.getElementById('hacker-player-name').innerText = hacker.name;
+
+            document.getElementById('hacker-graveyard-list').innerHTML = gameState.deathPool.map(id=>`<button onclick="selHacker('${id}')" class="w-full p-4 bg-gray-800 border border-gray-600 rounded text-left font-bold text-white mb-2">${getPlayer(id).name}</button>`).join('');
+            hackerStep(2);
+        }
+        function selHacker(id) { gameState.hackerSelection=id; document.getElementById('hacker-target-name').innerText=getPlayer(id).name; hackerStep(3); }
+        function hackerBackToGraveyard() { hackerStep(2); }
+        function closeHackerModal() { document.getElementById('hacker-private-modal').classList.add('hidden'); toggleHacker(false); }
+        function processHackerChoice(type) {
+            const t_player = getPlayer(gameState.hackerSelection);
+            const n = gameState.players.find(p=>p.currentRole==='HACKER');
+            n.hasUsedAbility=true;
+            if(type==='STEAL') {
+                n.currentRole = t_player.currentRole; n.stolenRole=t_player.currentRole;
+                if(n.currentRole === 'TOUGH_GUY') n.immuneToDeath = 1;
+                document.getElementById('hacker-result-title').innerText = t('modal_role_result');
+                document.getElementById('hacker-result-desc').innerText = `${t('modal_role_stolen_desc')} ${getRole(n.currentRole).name}.`;
+                document.getElementById('hacker-result-icon').innerText = 'switch_account';
+                gameState.actionLog.push({t:'N',n:gameState.nightNumber, m:t('log_necro_stole')});
+            } else {
+                t_player.isAlive=true; gameState.revivedPlayer=t_player.id; 
+                gameState.deathPool=gameState.deathPool.filter(x=>x!==t_player.id);
+                n.currentRole='CITIZEN';
+                document.getElementById('hacker-result-title').innerText = t('modal_resurrection');
+                document.getElementById('hacker-result-desc').innerText = `${t('modal_resurrect_desc')} ${t_player.name}. ${t('modal_resurrect_desc_2')}`;
+                document.getElementById('hacker-result-icon').innerText = 'settings_backup_restore';
+                gameState.actionLog.push({t:'N',n:gameState.nightNumber, m:`${t('log_necro_revived')} ${t_player.name}.`});
+            }
+            hackerStep(4);
+        }
+        function finishHackerTurn() { document.getElementById('hacker-private-modal').classList.add('hidden'); toggleHacker(false); resolveNight(); }
+        function advancePhase() { if (gameState.gameEnded) return; if(gameState.phase.includes('ACTIONS')) { gameState.phase = `DAY_${gameState.nightNumber}`; } else { gameState.nightNumber++; gameState.revivedPlayer=null; gameState.nightProtection=null; gameState.phase=`NIGHT_${gameState.nightNumber}_ACTIONS`; toggleHacker(false); } renderGameScreen(); scrollToTop(); }
+        function triggerGameOver(winner, extra='') { gameState.gameEnded = true; let title, color, msg; if(winner==='LUNATIC') { title=t('win_trickster'); color="text-yellow-500"; msg=`${extra} ${t('win_trickster_msg')}`; } else if(winner==='WEREWOLF') { title=t('win_wolves'); color="text-red-500"; msg=t('win_wolves_msg'); } else { title=t('win_villagers'); color="text-green-500"; msg=t('win_villagers_msg'); } showModal(t('ui_game_over'), `<div class="text-center"><h1 class="text-4xl font-black ${color} mb-4">${title}</h1><p class="text-xl text-gray-300">${msg}</p></div>`, `<button onclick="location.reload()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg text-xl">${t('ui_start_new_game')}</button>`); renderGameScreen(); }
+        function checkWin() { if(gameState.gameEnded) return; const alive = gameState.players.filter(p=>p.isAlive); const wolves = alive.filter(p=> { const r = getRole(p.currentRole); return r.team === 'Werewolf' || p.currentRole === 'WEREWOLF' || (p.currentRole==='GODFATHER' && p.isWolfKingActive); }).length; if(wolves === 0) triggerGameOver('VILLAGER'); else if(wolves >= alive.length - wolves) triggerGameOver('WEREWOLF'); }
+        function kill(pid) { if(!gameState.gameEnded && confirm(t('confirm_kill'))) { getPlayer(pid).isAlive=false; gameState.deathPool.push(pid); checkWolfKing(); checkWin(); renderGameScreen(); } }
+        function checkWolfKing() { const wk = gameState.players.find(p => p.currentRole === 'GODFATHER' && p.isAlive); if (wk && !wk.isWolfKingActive) { const wolves = gameState.players.filter(p => p.isAlive && (getRole(p.currentRole).team === 'Werewolf' || p.currentRole === 'WEREWOLF')); if (wolves.length === 1 && wolves[0].id === wk.id) wk.isWolfKingActive = true; } }
+
+        // GAMBLER LOGIC
+        function populateGamblerTargetList() {
+            const list = document.getElementById('gambler-target-select');
+            list.innerHTML = gameState.players.filter(p => p.isAlive && p.currentRole !== 'GAMBLER').map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+        function resolveGambler(correct) {
+            const gambler = gameState.players.find(p => p.isAlive && p.currentRole === 'GAMBLER');
+            if (!gambler) return;
+            document.getElementById('gambler-bet-modal').classList.add('hidden');
+            
+            if (correct) {
+                const targetId = document.getElementById('gambler-target-select').value;
+                const target = getPlayer(targetId);
+                target.isAlive = false; 
+                gameState.deathPool.push(targetId);
+                gambler.currentRole = 'CITIZEN'; // Becomes Citizen
+                gameState.actionLog.push({t:'D', n:gameState.nightNumber, m:`${t('log_gambler_won')} (${target.name})`});
+                showModal(t('vote_lynch_confirmed'), `<p class="text-green-500 font-bold text-2xl text-center mb-2">GAMBLER WON!</p><p class="text-center">${target.name} eliminated.</p>`, `<button onclick="closeModal(); checkWin(); renderGameScreen();" class="w-full bg-gray-700 py-3 rounded">OK</button>`);
+            } else {
+                gambler.isAlive = false;
+                gameState.deathPool.push(gambler.id);
+                gameState.actionLog.push({t:'D', n:gameState.nightNumber, m:t('log_gambler_lost')});
+                showModal(t('vote_lynch_confirmed'), `<p class="text-red-500 font-bold text-2xl text-center mb-2">GAMBLER LOST!</p><p class="text-center">${gambler.name} eliminated.</p>`, `<button onclick="closeModal(); checkWin(); renderGameScreen();" class="w-full bg-gray-700 py-3 rounded">OK</button>`);
+            }
+        }
+
+        // TIMER & VOTING UI
+        function fmtTime(s) { return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`; }
+        function startTimer() { if(gameState.timerRunning) return; if(gameState.timerInterval) clearInterval(gameState.timerInterval); gameState.timerInterval = setInterval(()=>{ if(gameState.dayTimer>0) gameState.dayTimer--; else clearInterval(gameState.timerInterval); const timerEl = document.getElementById('timer'); if(timerEl) timerEl.innerText = fmtTime(gameState.dayTimer); }, 1000); gameState.timerRunning = true; }
+        function pauseTimer() { clearInterval(gameState.timerInterval); gameState.timerRunning = false; }
+        function resetTimer(seconds = 300) { pauseTimer(); gameState.dayTimer = seconds; const timerEl = document.getElementById('timer'); if(timerEl) timerEl.innerText = fmtTime(gameState.dayTimer); }
+        function openTimerModal() { pauseTimer(); const currentMinutes = Math.ceil(gameState.dayTimer / 60); const body = `<div class="space-y-4"><div class="text-center"><h1 class="text-5xl font-mono text-white mb-2" id="modal-timer-display">${fmtTime(gameState.dayTimer)}</h1><p class="text-gray-400">${t('current_time')}</p></div><div><label class="block text-sm font-bold mb-1">${t('set_time_min')}</label><input type="number" id="custom-minutes-input" value="${currentMinutes}" min="1" class="w-full p-2 bg-gray-700 rounded text-white border border-gray-600"></div></div>`; const footer = `<div class="grid grid-cols-3 gap-2"><button onclick="resetTimer(parseInt(document.getElementById('custom-minutes-input').value) * 60 || 300); document.getElementById('modal-timer-display').innerText = fmtTime(gameState.dayTimer);" class="bg-gray-600 text-white py-3 rounded">${t('set_reset')}</button><button onclick="startTimer(); closeModal();" class="bg-green-600 text-white py-3 rounded">${t('start')}</button><button onclick="closeModal();" class="bg-red-600 text-white py-3 rounded">${t('close')}</button></div>`; showModal(t('manual_timer_control'), body, footer); document.getElementById('custom-minutes-input').oninput = function() { const minutes = parseInt(this.value); if (!isNaN(minutes) && minutes >= 1) { document.getElementById('modal-timer-display').innerText = fmtTime(minutes * 60); } }; }
+        function openVoteModal() { pauseTimer(); const body = `<p class="text-lg mb-4">${t('vote_method')}</p><div class="space-y-3"><button onclick="startInitialVote()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-4 rounded-lg font-bold">${t('vote_initial')}</button><button onclick="startFinalVote()" class="w-full bg-red-600 hover:bg-red-500 text-white py-4 rounded-lg font-bold">${t('vote_final')}</button></div>`; showModal(t('vote_title'), body); }
+        
+        function startInitialVote() { 
+            closeModal(); 
+            const body = `<p class="text-gray-300 mb-4">${t('vote_initial')}</p><div id="vote-input-area">${gameState.players.filter(p=>p.isAlive).map(p => `<div class="flex justify-between items-center mb-2"><span>${p.name}:</span><input type="number" id="votes-${p.id}" value="0" min="0" class="w-16 p-1 bg-gray-700 text-center rounded"></div>`).join('')}</div>`; 
+            const footer = `<button onclick="processInitialVote()" class="w-full bg-indigo-600 text-white py-3 rounded font-bold">${t('vote_process')}</button>`; 
+            showModal(t('vote_initial'), body, footer); 
+        }
+
+        function processInitialVote() {
+            // 1. Collect Votes
+            let voteData = [];
+            gameState.players.filter(p => p.isAlive).forEach(p => {
+                const el = document.getElementById(`votes-${p.id}`);
+                const votes = el ? (parseInt(el.value) || 0) : 0;
+                if(votes > 0) voteData.push({ id: p.id, name: p.name, votes: votes });
+            });
+
+            if (voteData.length === 0) {
+                showModal(t('vote_failed'), t('vote_no_votes'), `<button onclick="closeModal()" class="w-full bg-gray-700 py-3 rounded">OK</button>`);
+                return;
+            }
+
+            // 2. Group by vote count (Highest to Lowest)
+            let groupedVotes = {};
+            voteData.forEach(v => {
+                if(!groupedVotes[v.votes]) groupedVotes[v.votes] = [];
+                groupedVotes[v.votes].push(v);
+            });
+
+            // 3. Sort vote counts descending
+            let voteCounts = Object.keys(groupedVotes).map(Number).sort((a,b) => b-a);
+
+            // 4. Fill 3 slots with randomization on tie-breaks
+            let finalists = [];
+            
+            for (let count of voteCounts) {
+                let group = groupedVotes[count];
+                
+                // Shuffle the group to randomize if we have ties
+                group.sort(() => Math.random() - 0.5);
+
+                if (finalists.length + group.length <= 3) {
+                    // If the whole group fits, add them all
+                    finalists.push(...group);
+                } else {
+                    // If the group exceeds the limit, take only what is needed (Randomly because we shuffled)
+                    let slotsNeeded = 3 - finalists.length;
+                    // If we have 0 slots but this is the top tier (e.g. 4 people tied for 1st place), we take 3 from them
+                    if(slotsNeeded <= 0 && finalists.length === 0) slotsNeeded = 3; 
+                    
+                    if (slotsNeeded > 0) {
+                        finalists.push(...group.slice(0, slotsNeeded));
+                    }
+                }
+                
+                if (finalists.length >= 3) break;
+            }
+
+            // 5. Display Result
+            const nominatedNames = finalists.map(f => `${f.name} (${f.votes} votes)`).join('<br>');
+            showModal(t('vote_nomination_complete'), `<p class="text-lg font-bold mb-2">${t('vote_nomination_msg')}</p><div class="p-3 bg-gray-700 rounded text-center text-xl text-yellow-400">${nominatedNames}</div>`, `<button onclick="openVoteModal()" class="w-full bg-red-600 py-3 rounded font-bold">${t('vote_final')}</button>`);
+        }
+
+        function startFinalVote() { closeModal(); const body = `<p class="text-gray-300 mb-4">${t('vote_final')}</p><div id="vote-input-area">${gameState.players.filter(p=>p.isAlive).map(p => `<div class="flex justify-between items-center mb-2"><span>${p.name}:</span><input type="number" id="final-votes-${p.id}" value="0" min="0" class="w-16 p-1 bg-gray-700 text-center rounded"></div>`).join('')}</div>`; const footer = `<button onclick="processFinalVote()" class="w-full bg-red-600 text-white py-3 rounded font-bold">${t('vote_lynch_player')}</button>`; showModal(t('vote_final'), body, footer); }
+
+        function processFinalVote() {
+            const voteResults = {};
+            gameState.players.filter(p=>p.isAlive).forEach(p => {
+                const el = document.getElementById(`final-votes-${p.id}`);
+                const votes = el ? (parseInt(el.value) || 0) : 0;
+                voteResults[p.id] = votes;
+            });
+            const sortedCandidates = Object.entries(voteResults).sort(([, a], [, b]) => b - a);
+            const lynchTargetId = sortedCandidates[0]? sortedCandidates[0][0] : null;
+            const lynchTarget = lynchTargetId ? getPlayer(lynchTargetId) : null;
+            const maxVotes = sortedCandidates[0]? sortedCandidates[0][1] : 0;
+            const ties = sortedCandidates.filter(([id, votes]) => votes === maxVotes);
+
+            if (maxVotes === 0 || ties.length > 1) {
+                let message = maxVotes === 0 ? t('vote_no_majority') : t('vote_tie');
+                showModal(t('vote_lynch_failed'), message, `<button onclick="closeModal();" class="w-full bg-gray-700 py-3 rounded">${t('ui_close')}</button>`);
+            } else if (lynchTarget) {
+                // GAMBLER TRIGGER
+                if (lynchTarget.currentRole === 'GAMBLER') {
+                    closeModal();
+                    populateGamblerTargetList();
+                    document.getElementById('gambler-bet-modal').classList.remove('hidden');
+                    return;
+                }
+
+                // TOUGH GUY IMMUNITY CHECK (DAY)
+                if (lynchTarget.currentRole === 'TOUGH_GUY' && lynchTarget.immuneToDeath > 0) {
+                    lynchTarget.immuneToDeath--;
+                    gameState.actionLog.push({t:'D', n:gameState.nightNumber, m:`${lynchTarget.name} ${t('log_survived_lynch')}`});
+                    showModal(t('vote_lynch_failed'), 
+                        `<h2 class="text-3xl font-bold text-green-500 mb-4">${t('vote_survived_title')}</h2>
+                         <p class="text-xl text-white">${lynchTarget.name} ${t('vote_survived_msg')}</p>
+                         <p class="text-gray-400 text-sm mt-2">(${t('log_sv_immunity')})</p>`, 
+                        `<button onclick="closeModal()" class="w-full bg-gray-700 py-3 rounded text-white">${t('ui_close')}</button>`
+                    );
+                    return;
+                }
+
+                lynchTarget.isAlive = false;
+                gameState.deathPool.push(lynchTarget.id);
+                gameState.actionLog.push({t:'D', n:gameState.nightNumber, m:`${lynchTarget.name} (${getRole(lynchTarget.currentRole).name}) ${t('log_lynched')}`});
+                
+                checkWolfKing(); 
+
+                let extraMsg = '';
+                if (lynchTarget.currentRole === 'LUNATIC') {
+                    triggerGameOver('LUNATIC', lynchTarget.name);
+                    return; 
+                }
+                if (lynchTarget.currentRole === 'SNIPER') { extraMsg = `<br><span class="text-red-400 font-bold">${t('vote_hunter_triggered')}</span>`; }
+                
+                showModal(t('vote_lynch_confirmed'), `
+                    <p class="text-2xl font-bold text-red-500 text-center">${lynchTarget.name} ${t('log_lynched')}</p>
+                    <p class="text-lg text-gray-300 text-center mt-2">${t('vote_role_revealed')} ${getRole(lynchTarget.currentRole).name}</p>
+                    ${extraMsg}
+                `, `<button onclick="postLynch('${lynchTarget.id}')" class="w-full bg-red-600 py-3 rounded font-bold">${t('ui_next_step')}</button>`);
+            }
+        }
+
+        function postLynch(lid) {
+            closeModal();
+            checkWolfKing();
+            const p = getPlayer(lid);
+            if(p.currentRole === 'SNIPER') {
+                const targets = gameState.players.filter(pl=>pl.isAlive).map(pl=>`<option value="${pl.id}">${pl.name}</option>`).join('');
+                // Pass false because this is a Day Death (Lynched), so Bodyguard protection from prev night should NOT work
+                showModal(t('hunter_revenge'), `<p class="mb-2">${t('hunter_shoot_prompt')}</p><select id="hunter-target" class="w-full p-2 bg-gray-900 text-white mb-4 rounded">${targets}</select>`, `<button onclick="hunterShot(false)" class="w-full bg-red-600 py-3 text-white font-bold rounded">${t('hunter_shoot_btn')}</button>`);
+            } else {
+                checkWin();
+                renderGameScreen();
+            }
+        }
+    </script>
+</body>
+</html>
