@@ -8,6 +8,8 @@
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
 
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <style>
         :root {
             /* Midnight Syndicate Theme */
@@ -80,7 +82,7 @@
             padding-bottom: 10px;
         }
 
-        /* INSTRUCTIONS BOX (Legacy) */
+        /* INSTRUCTIONS BOX */
         .instructions {
             background: rgba(88, 166, 255, 0.1);
             border: 1px solid rgba(88, 166, 255, 0.2);
@@ -294,18 +296,22 @@
 </head>
 <body>
 
+    <button onclick="toggleLanguage()" class="fixed top-4 right-4 z-[70] bg-gray-800 border border-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg shadow-lg font-bold text-sm flex items-center gap-2">
+        <span id="lang-icon">🇮🇩</span> <span id="lang-text">ID</span>
+    </button>
+
     <div id="screen-setup" class="screen active container">
         
         <div style="text-align: left; width: 100%; margin-bottom: 15px;">
              <button class="btn-header btn-header-blue" onclick="backToMenu()">← Menu</button>
         </div>
 
-        <h2 class="text-center" style="color: var(--werewolf); letter-spacing: 1px; margin-bottom: 5px;">MIDNIGHT SYNDICATE</h2>
-        <p class="text-sub text-center" style="margin-bottom: 15px;">Undercover Mode</p>
+        <h2 class="text-center" style="color: var(--werewolf); letter-spacing: 1px; margin-bottom: 5px;" data-i18n="ui_title">MIDNIGHT SYNDICATE</h2>
+        <p class="text-sub text-center" style="margin-bottom: 15px;" data-i18n="ui_mode">Undercover Mode</p>
 
         <div class="card">
             <div class="card-header">
-                <h3>👥 Players</h3>
+                <h3 data-i18n="ui_players">👥 Players</h3>
                 <div class="counter-control">
                     <button class="c-btn" onclick="updatePlayerCount(-1)">-</button>
                     <span id="playerCountDisplay" style="font-weight: bold; width: 20px; text-align: center;">4</span>
@@ -317,18 +323,18 @@
 
         <div class="card">
             <div class="card-header">
-                <h3>👹 Enemies</h3>
-                <span class="text-sub">Max: <span id="maxEnemyLimit">1</span></span>
+                <h3 data-i18n="ui_enemies">👹 Enemies</h3>
+                <span class="text-sub"><span data-i18n="ui_max">Max</span>: <span id="maxEnemyLimit">1</span></span>
             </div>
 
-            <div class="instructions">
+            <div class="instructions" data-i18n="ui_instructions_hint">
                 Tap the <strong>Blue Book</strong> icon (bottom right) for the full <strong>How to Play</strong> guide.
             </div>
 
             <div class="role-selector">
                 <div class="role-card" style="border-color: rgba(255, 123, 114, 0.3);">
-                    <h4 style="color: var(--werewolf);">Werewolf</h4>
-                    <div class="role-desc">Different word.</div>
+                    <h4 style="color: var(--werewolf);" data-i18n="ui_role_werewolf">Werewolf</h4>
+                    <div class="role-desc" data-i18n="ui_desc_werewolf">Different word.</div>
                     <div class="counter-control">
                         <button class="c-btn" onclick="adjustRole('werewolf', -1)">-</button>
                         <span id="cnt-werewolf" style="width: 20px; font-weight: bold;">0</span>
@@ -337,8 +343,8 @@
                 </div>
 
                 <div class="role-card" style="border-color: rgba(210, 168, 255, 0.3);">
-                    <h4 style="color: var(--shadow);">Shadow</h4>
-                    <div class="role-desc">Unknown word.</div>
+                    <h4 style="color: var(--shadow);" data-i18n="ui_role_shadow">Shadow</h4>
+                    <div class="role-desc" data-i18n="ui_desc_shadow">Unknown word.</div>
                     <div class="counter-control">
                         <button class="c-btn" onclick="adjustRole('shadow', -1)">-</button>
                         <span id="cnt-shadow" style="width: 20px; font-weight: bold;">0</span>
@@ -348,16 +354,16 @@
             </div>
 
             <div id="assignmentSection" class="hidden" style="border-top: 1px solid var(--border); padding-top: 10px; margin-top: 15px;">
-                <p class="text-sub" style="margin-bottom: 10px;">Assign Roles (Optional):</p>
+                <p class="text-sub" style="margin-bottom: 10px;" data-i18n="ui_assign">Assign Roles (Optional):</p>
                 <div id="assignmentList"></div>
             </div>
         </div>
 
         <div class="card">
-            <h3 style="margin-bottom: 10px;">📝 Word Source</h3>
+            <h3 style="margin-bottom: 10px;" data-i18n="ui_word_source">📝 Word Source</h3>
             <select id="wordSource" onchange="toggleCustom()" style="width: 100%; padding: 12px; background: var(--input-bg); color: white; border: 1px solid var(--border); border-radius: 6px;">
-                <option value="db">Random Database</option>
-                <option value="custom">Manual Input</option>
+                <option value="db" data-i18n="ui_src_db">Random Database</option>
+                <option value="custom" data-i18n="ui_src_custom">Manual Input</option>
             </select>
 
             <div id="customInputs" class="hidden" style="margin-top: 10px;">
@@ -366,32 +372,32 @@
             </div>
         </div>
 
-        <button class="btn btn-primary" onclick="startGame()">START GAME</button>
+        <button class="btn btn-primary" onclick="startGame()" data-i18n="ui_start">START GAME</button>
     </div>
 
     <div id="screen-reveal" class="screen container" style="justify-content: center;">
-        <h2 id="revealTitle" class="text-center" style="margin-bottom: 20px;">Pass to Player...</h2>
+        <h2 id="revealTitle" class="text-center" style="margin-bottom: 20px;" data-i18n="ui_pass_to">Pass to Player...</h2>
         
         <div class="card" style="height: 350px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative;">
             <div id="cardCover" style="position: absolute; top:0; left:0; width: 100%; height: 100%; background: var(--card-bg); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10; cursor: pointer;" onclick="revealCard()">
                 <div style="font-size: 4rem; margin-bottom: 10px;">🔒</div>
-                <h3>TAP TO REVEAL</h3>
+                <h3 data-i18n="ui_tap_reveal">TAP TO REVEAL</h3>
             </div>
             <div id="cardContent" class="text-center" style="display: none;">
-                <p class="text-sub" style="text-transform: uppercase;">You are a</p>
+                <p class="text-sub" style="text-transform: uppercase;" data-i18n="ui_you_are">You are a</p>
                 <h1 id="roleText" style="font-size: 2.5rem; margin: 15px 0;">ROLE</h1>
-                <p class="text-sub">Your Secret Word:</p>
+                <p class="text-sub" data-i18n="ui_secret_word">Your Secret Word:</p>
                 <h2 id="wordText" style="color: var(--text-main); border-bottom: 2px solid var(--border); padding-bottom: 5px;">WORD</h2>
             </div>
         </div>
-        <button class="btn" onclick="nextPlayer()">HIDE & PASS</button>
+        <button class="btn" onclick="nextPlayer()" data-i18n="ui_hide_pass">HIDE & PASS</button>
     </div>
 
     <div id="screen-game" class="screen container">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <button class="btn-header btn-header-red" onclick="resetToSetup()">← Reset</button>
+            <button class="btn-header btn-header-red" onclick="resetToSetup()">← <span data-i18n="ui_reset">Reset</span></button>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <span class="text-sub">Alive: <span id="aliveCount">0</span></span>
+                <span class="text-sub"><span data-i18n="ui_alive">Alive</span>: <span id="aliveCount">0</span></span>
                 <button class="btn-icon" onclick="toggleGodMode()">👁️</button>
             </div>
         </div>
@@ -399,42 +405,42 @@
         <div class="timer-box">
             <div class="counter-control" style="justify-content: center; margin-bottom: 5px;">
                 <button class="c-btn" style="width: 25px; height: 25px; font-size: 0.8rem;" onclick="adjustTimer(-0.5)">-</button>
-                <span class="text-sub" style="margin: 0 10px;">Time</span>
+                <span class="text-sub" style="margin: 0 10px;" data-i18n="ui_time">Time</span>
                 <button class="c-btn" style="width: 25px; height: 25px; font-size: 0.8rem;" onclick="adjustTimer(0.5)">+</button>
             </div>
             <div id="timerDisplay" class="timer-display">03:00</div>
             <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
-                <button class="btn btn-primary" style="width: auto; padding: 8px 20px;" onclick="toggleTimer()" id="timerBtn">Start</button>
-                <button class="btn" style="width: auto; padding: 8px 20px;" onclick="resetTimer()">Reset</button>
+                <button class="btn btn-primary" style="width: auto; padding: 8px 20px;" onclick="toggleTimer()" id="timerBtn" data-i18n="ui_btn_start">Start</button>
+                <button class="btn" style="width: auto; padding: 8px 20px;" onclick="resetTimer()" data-i18n="ui_btn_reset">Reset</button>
             </div>
         </div>
 
         <div id="gamePlayerList"></div>
-        <button id="nextRoundBtn" class="btn btn-primary hidden" onclick="startNextRound()" style="margin-top: 20px;">START NEXT ROUND</button>
+        <button id="nextRoundBtn" class="btn btn-primary hidden" onclick="startNextRound()" style="margin-top: 20px;" data-i18n="ui_next_round">START NEXT ROUND</button>
     </div>
 
     <div id="modalResult" class="modal">
-        <h1 id="winTitle" style="font-size: 3rem; margin-bottom: 10px;">WINNER</h1>
+        <h1 id="winTitle" style="font-size: 3rem; margin-bottom: 10px;" data-i18n="ui_win_title">WINNER</h1>
         <p id="winDesc" class="text-sub" style="margin-bottom: 30px;">Description</p>
         <div id="winRoles" style="text-align: left; width: 100%; max-width: 300px; margin-bottom: 20px; max-height: 200px; overflow-y: auto;"></div>
         
-        <button class="btn btn-primary" onclick="location.reload()">PLAY AGAIN</button>
-        <button class="btn" style="background: transparent; border: 1px solid var(--border); margin-top: 10px;" onclick="window.location.href='index.html'">EXIT TO MENU</button>
+        <button class="btn btn-primary" onclick="location.reload()" data-i18n="ui_play_again">PLAY AGAIN</button>
+        <button class="btn" style="background: transparent; border: 1px solid var(--border); margin-top: 10px;" onclick="window.location.href='index.html'" data-i18n="ui_exit">EXIT TO MENU</button>
     </div>
 
     <div class="fab-container">
         <button onclick="openSupportModal(); toggleMenu()" id="btn-support" class="fab-sub fab-yellow">
-            <span style="font-size:12px; color:black">Support Me</span>
+            <span style="font-size:12px; color:black" data-i18n="ui_support">Support Me</span>
             <span class="material-symbols-outlined">coffee</span>
         </button>
 
         <a href="https://www.instagram.com/rai.hanadian/" target="_blank" onclick="toggleMenu()" id="btn-contact" class="fab-sub fab-pink">
-            <span style="font-size:12px">Contact Me</span>
+            <span style="font-size:12px" data-i18n="ui_contact">Contact Me</span>
             <span class="material-symbols-outlined">alternate_email</span>
         </a>
 
         <button onclick="openHelpModal(); toggleMenu()" id="btn-help" class="fab-sub fab-blue">
-            <span style="font-size:12px">Guide</span>
+            <span style="font-size:12px" data-i18n="ui_guide">Guide</span>
             <span class="material-symbols-outlined">auto_stories</span>
         </button>
 
@@ -472,6 +478,46 @@
     </div>
 
 <script>
+    // --- TRANSLATION DICTIONARY ---
+    let currentLang = 'id'; // Default language
+
+    const DICTIONARY = {
+        en: {
+            "ui_title": "MIDNIGHT SYNDICATE", "ui_mode": "Undercover Mode", "ui_players": "👥 Players", "ui_enemies": "👹 Enemies", "ui_max": "Max", "ui_instructions_hint": "Tap the <strong>Blue Book</strong> icon (bottom right) for the full <strong>How to Play</strong> guide.", "ui_role_werewolf": "Werewolf", "ui_desc_werewolf": "Different word.", "ui_role_shadow": "Shadow", "ui_desc_shadow": "Unknown word.", "ui_assign": "Assign Roles (Optional):", "ui_word_source": "📝 Word Source", "ui_src_db": "Random Database", "ui_src_custom": "Manual Input", "ui_start": "START GAME", "ui_pass_to": "Pass to Player...", "ui_tap_reveal": "TAP TO REVEAL", "ui_you_are": "You are a", "ui_secret_word": "Your Secret Word:", "ui_hide_pass": "HIDE & PASS", "ui_reset": "Reset", "ui_alive": "Alive", "ui_time": "Time", "ui_btn_start": "Start", "ui_btn_reset": "Reset", "ui_next_round": "START NEXT ROUND", "ui_win_title": "WINNER", "ui_play_again": "PLAY AGAIN", "ui_exit": "EXIT TO MENU", "ui_support": "Support Me", "ui_contact": "Contact Me", "ui_guide": "Guide", "player_placeholder": "Player",
+            
+            "guide_html": `
+                <div class="space-y-6 text-sm">
+                    <h3 style="text-align:center; font-size:1.5rem; color:#818cf8; margin-bottom:15px; border-bottom:1px solid #4b5563; padding-bottom:8px;">How to Play</h3>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#818cf8;">settings</span> 1. Setup</h4><ul><li><b>Players:</b> Add count & names.</li><li><b>Enemies:</b><ul><li><b style="color:var(--werewolf)">Werewolf:</b> Different word. Deceive & Blend in.</li><li><b style="color:var(--shadow)">Shadow:</b> NO word. Guess the topic.</li></ul></li><li><b>Word:</b> Use Database or Custom input.</li></ul></div>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#4ade80;">smartphone</span> 2. Reveal</h4><ol><li><b>Tap Card:</b> See your Word.</li><li><b>Memorize:</b> Keep it secret!</li><li><b>Pass:</b> Hand device to next player.</li></ol></div>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#60a5fa;">record_voice_over</span> 3. Gameplay</h4><p>Describe your word with one short sentence. Find the liars!</p><div style="margin-top:5px; padding:5px; background:rgba(0,0,0,0.3); border-radius:4px;"><ul style="font-size:0.8rem;"><li><b>Timer:</b> Discuss until time's up, then Vote.</li><li><b>No Timer:</b> Vote after everyone speaks once.</li></ul></div></div>
+                    <div style="background:rgba(79, 70, 229, 0.2); padding:10px; border-radius:8px; border:1px solid rgba(79, 70, 229, 0.5);"><h4 class="guide-title" style="font-size:0.9rem; color:#a5b4fc;"><span class="material-symbols-outlined" style="margin-right:8px;">visibility</span> Host Secret</h4><p style="font-size:0.8rem; color:#cbd5e1;">Tap the <b>Eye Icon</b> in game to see roles!</p></div>
+                </div>`
+        },
+        id: {
+            "ui_title": "MIDNIGHT SYNDICATE", "ui_mode": "Mode Undercover", "ui_players": "👥 Pemain", "ui_enemies": "👹 Musuh", "ui_max": "Maks", "ui_instructions_hint": "Tekan ikon <strong>Buku Biru</strong> (kanan bawah) untuk panduan <strong>Cara Main</strong> lengkap.", "ui_role_werewolf": "Werewolf", "ui_desc_werewolf": "Kata berbeda.", "ui_role_shadow": "Shadow", "ui_desc_shadow": "Tidak tahu kata.", "ui_assign": "Atur Peran (Opsional):", "ui_word_source": "📝 Sumber Kata", "ui_src_db": "Database Acak", "ui_src_custom": "Input Manual", "ui_start": "MULAI GAME", "ui_pass_to": "Berikan ke...", "ui_tap_reveal": "BUKA KARTU", "ui_you_are": "Kamu adalah", "ui_secret_word": "Kata Rahasiamu:", "ui_hide_pass": "TUTUP & LANJUT", "ui_reset": "Reset", "ui_alive": "Hidup", "ui_time": "Waktu", "ui_btn_start": "Mulai", "ui_btn_reset": "Reset", "ui_next_round": "RONDE BERIKUTNYA", "ui_win_title": "PEMENANG", "ui_play_again": "MAIN LAGI", "ui_exit": "KELUAR MENU", "ui_support": "Dukung Saya", "ui_contact": "Kontak", "ui_guide": "Panduan", "player_placeholder": "Pemain",
+            
+            "guide_html": `
+                <div class="space-y-6 text-sm">
+                    <h3 style="text-align:center; font-size:1.5rem; color:#818cf8; margin-bottom:15px; border-bottom:1px solid #4b5563; padding-bottom:8px;">Cara Bermain</h3>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#818cf8;">settings</span> 1. Setup</h4><ul><li><b>Pemain:</b> Isi jumlah & nama.</li><li><b>Musuh:</b><ul><li><b style="color:var(--werewolf)">Werewolf:</b> Kata Beda. Menipu & Membaur.</li><li><b style="color:var(--shadow)">Shadow:</b> TIDAK ADA kata. Tebak topik.</li></ul></li><li><b>Kata:</b> Pakai Database atau Input Sendiri.</li></ul></div>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#4ade80;">smartphone</span> 2. Reveal</h4><ol><li><b>Buka Kartu:</b> Lihat Peran & Kata.</li><li><b>Hafalkan:</b> Jangan sampai ketahuan!</li><li><b>Oper:</b> Berikan HP ke pemain selanjutnya.</li></ol></div>
+                    <div class="guide-box"><h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#60a5fa;">record_voice_over</span> 3. Gameplay</h4><p>Deskripsikan katamu dengan satu kalimat singkat. Cari penipu!</p><div style="margin-top:5px; padding:5px; background:rgba(0,0,0,0.3); border-radius:4px;"><ul style="font-size:0.8rem;"><li><b>Timer:</b> Diskusi sampai waktu habis, lalu Vote.</li><li><b>No Timer:</b> Vote setelah semua bicara satu kali.</li></ul></div></div>
+                    <div style="background:rgba(79, 70, 229, 0.2); padding:10px; border-radius:8px; border:1px solid rgba(79, 70, 229, 0.5);"><h4 class="guide-title" style="font-size:0.9rem; color:#a5b4fc;"><span class="material-symbols-outlined" style="margin-right:8px;">visibility</span> Rahasia Host</h4><p style="font-size:0.8rem; color:#cbd5e1;">Tekan <b>Ikon Mata</b> saat game untuk intip peran!</p></div>
+                </div>`
+        }
+    };
+
+    // --- HARDCODED WORD DATABASE (Translated) ---
+    const WORD_DATABASE = {
+        en: [
+            ["Tofu", "Tempeh"], ["Rice", "Noodle"], ["Coffee", "Tea"], ["Motorcycle", "Bicycle"], ["Sandal", "Shoe"], ["Helmet", "Hat"], ["Market", "Mall"], ["Durian", "Jackfruit"], ["Badminton", "Tennis"], ["Football", "Futsal"], ["Fan", "Air Conditioner"], ["Umbrella", "Raincoat"], ["Mountain", "Beach"], ["Ghost", "Zombie"], ["Cat", "Tiger"], ["Spoon", "Fork"], ["Pen", "Pencil"], ["Doctor", "Nurse"], ["School", "Campus"], ["Train", "Bus"], ["Guitar", "Ukulele"], ["Sun", "Moon"], ["Chicken", "Duck"], ["Gold", "Silver"], ["Fried Rice", "Fried Noodle"], ["Chili", "Tomato"], ["Water", "Sweet Tea"], ["Hotel", "Boarding House"], ["Table", "Chair"], ["Laptop", "Computer"], ["Salt", "Sugar"], ["Sing", "Dance"], ["Milk", "Water"], ["Soup", "Porridge"], ["Meat", "Fish"], ["Cake", "Bread"], ["Oven", "Stove"], ["Clock", "Watch"], ["Towel", "Blanket"], ["Soap", "Shampoo"], ["Door", "Window"], ["Pillow", "Mattress"], ["Candle", "Lamp"], ["Temple", "Monument"], ["Cashier", "Customer"], ["Film", "Series"], ["Sunrise", "Sunset"], ["Cloud", "Fog"], ["Rain", "Hail"], ["Keyboard", "Mouse"], ["Wallet", "Backpack"], ["Sofa", "Couch"], ["Internet", "WiFi"], ["Passport", "ID Card"], ["Shampoo", "Conditioner"], ["Student", "Teacher"], ["Breakfast", "Dinner"], ["Map", "Compass"], ["Ring", "Necklace"], ["Street", "Highway"], ["Television", "Radio"]
+        ],
+        id: [
+            ["Tahu", "Tempe"], ["Nasi", "Mie"], ["Kopi", "Teh"], ["Motor", "Sepeda"], ["Sandal", "Sepatu"], ["Helm", "Topi"], ["Pasar", "Mall"], ["Durian", "Nangka"], ["Badminton", "Tenis"], ["Sepak Bola", "Futsal"], ["Kipas Angin", "AC"], ["Payung", "Jas Hujan"], ["Gunung", "Pantai"], ["Hantu", "Zombie"], ["Kucing", "Harimau"], ["Sendok", "Garpu"], ["Pulpen", "Pensil"], ["Dokter", "Perawat"], ["Sekolah", "Kampus"], ["Kereta", "Bus"], ["Gitar", "Ukulele"], ["Matahari", "Bulan"], ["Ayam", "Bebek"], ["Emas", "Perak"], ["Nasi Goreng", "Mie Goreng"], ["Cabai", "Tomat"], ["Air Putih", "Teh Manis"], ["Hotel", "Kost"], ["Meja", "Kursi"], ["Laptop", "Komputer"], ["Garam", "Gula"], ["Nyanyi", "Menari"], ["Susu", "Air"], ["Sup", "Bubur"], ["Daging", "Ikan"], ["Kue", "Roti"], ["Oven", "Kompor"], ["Jam Dinding", "Jam Tangan"], ["Handuk", "Selimut"], ["Sabun", "Sampo"], ["Pintu", "Jendela"], ["Bantal", "Kasur"], ["Lilin", "Lampu"], ["Candi", "Monumen"], ["Kasir", "Pelanggan"], ["Film", "Series"], ["Matahari Terbit", "Matahari Terbenam"], ["Awan", "Kabut"], ["Hujan", "Es"], ["Keyboard", "Mouse"], ["Dompet", "Tas"], ["Sofa", "Kursi Tamu"], ["Internet", "WiFi"], ["Paspor", "KTP"], ["Sampo", "Kondisioner"], ["Murid", "Guru"], ["Sarapan", "Makan Malam"], ["Peta", "Kompas"], ["Cincin", "Kalung"], ["Jalan Raya", "Tol"], ["Televisi", "Radio"]
+        ]
+    };
+
     // --- STATE ---
     let players = []; 
     let rolesConfig = { werewolf: 0, shadow: 0 };
@@ -483,36 +529,56 @@
     let revealIdx = 0;
     let gameWordCiv = "";
     let gameWordWolf = "";
-    let wordDB = []; 
     
-    // --- LOAD DATABASE ---
-    async function loadWordDatabase() {
-        try {
-            const response = await fetch('word_data.txt'); 
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            const rawText = await response.text(); 
-            const lines = rawText.split('\n');
-            let newDB = [];
-            lines.forEach(line => {
-                const trimmedLine = line.trim();
-                if (trimmedLine && trimmedLine.includes(',')) {
-                    const pair = trimmedLine.split(',').map(s => s.trim());
-                    if (pair.length >= 2 && pair[0] && pair[1]) newDB.push([pair[0], pair[1]]);
-                }
-            });
-            wordDB = newDB;
-            console.log("Word Database loaded:", wordDB.length, "pairs.");
-        } catch (error) {
-            console.error("Failed to load word database.", error);
-        }
+    // --- LANGUAGE TOGGLE ---
+    function toggleLanguage() {
+        // Switch Language
+        const oldLang = currentLang;
+        currentLang = currentLang === 'en' ? 'id' : 'en';
+        
+        // Update Button Icon
+        document.getElementById('lang-text').innerText = currentLang === 'en' ? 'EN' : 'ID';
+        document.getElementById('lang-icon').innerText = currentLang === 'en' ? '🇺🇸' : '🇮🇩';
+
+        // Update All Text
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (DICTIONARY[currentLang][key]) {
+                el.innerHTML = DICTIONARY[currentLang][key]; // Using innerHTML to preserve tags like <strong>
+            }
+        });
+
+        // Update Placeholders in Input Fields
+        const oldDefault = DICTIONARY[oldLang].player_placeholder;
+        const newDefault = DICTIONARY[currentLang].player_placeholder;
+        const inputs = document.querySelectorAll('#playerGrid input');
+        
+        inputs.forEach((input, index) => {
+            input.placeholder = `${newDefault} ${index + 1}`;
+            // If the user hasn't typed a custom name (value matches old default), update it
+            if (input.value === `${oldDefault} ${index + 1}`) {
+                input.value = `${newDefault} ${index + 1}`;
+                players[index].name = input.value;
+            }
+        });
+
+        // Update Assignment Dropdowns if visible
+        updateAssignmentDropdowns();
     }
 
     // --- SETUP ---
     window.onload = () => { 
-        loadWordDatabase();
         for(let i=0; i<4; i++) players.push({ name: "", role: "citizen" });
         renderPlayerGrid();
         validateEnemyCounts(); 
+        
+        // Initialize Language (defaults to ID as per code top)
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (DICTIONARY[currentLang][key]) el.innerHTML = DICTIONARY[currentLang][key];
+        });
+        document.getElementById('lang-text').innerText = currentLang === 'en' ? 'EN' : 'ID';
+        document.getElementById('lang-icon').innerText = currentLang === 'en' ? '🇺🇸' : '🇮🇩';
     };
 
     function updatePlayerCount(delta) {
@@ -525,10 +591,11 @@
     function renderPlayerGrid() {
         const grid = document.getElementById('playerGrid');
         grid.innerHTML = "";
+        const defaultName = DICTIONARY[currentLang].player_placeholder;
         players.forEach((p, i) => {
             const input = document.createElement('input');
             input.type = "text";
-            input.placeholder = `Player ${i+1}`;
+            input.placeholder = `${defaultName} ${i+1}`;
             input.value = p.name;
             input.oninput = (e) => { players[i].name = e.target.value; updateAssignmentDropdowns(); };
             grid.appendChild(input);
@@ -571,6 +638,8 @@
         if(totalEnemies === 0) { section.classList.add('hidden'); return; }
         section.classList.remove('hidden');
         container.innerHTML = "";
+        
+        const defaultName = DICTIONARY[currentLang].player_placeholder;
         const createRow = (label, idKey, color) => {
             const row = document.createElement('div');
             row.className = "assign-row";
@@ -579,7 +648,7 @@
             select.className = "role-select";
             select.id = `assign-${idKey}`;
             select.innerHTML = `<option value="random">Random</option>` + 
-                players.map((p, i) => `<option value="${i}">${p.name || 'Player '+(i+1)}</option>`).join('');
+                players.map((p, i) => `<option value="${i}">${p.name || defaultName+' '+(i+1)}</option>`).join('');
             row.appendChild(select);
             container.appendChild(row);
         };
@@ -596,17 +665,20 @@
     // --- GAME LOGIC ---
     function startGame() {
         if(rolesConfig.werewolf + rolesConfig.shadow < 1) return alert("You must include at least 1 Enemy (Werewolf or Shadow)!");
-        if(document.getElementById('wordSource').value === 'db' && wordDB.length === 0) return alert("Word Database empty. Use Manual Input.");
-
+        
+        const defaultName = DICTIONARY[currentLang].player_placeholder;
         const inputs = document.querySelectorAll('#playerGrid input');
         inputs.forEach((inp, i) => {
-            players[i].name = inp.value.trim() || inp.placeholder;
+            players[i].name = inp.value.trim() || `${defaultName} ${i+1}`;
             players[i].alive = true;
             players[i].role = "citizen";
         });
 
+        // --- WORD SELECTION LOGIC (UPDATED) ---
         if(document.getElementById('wordSource').value === 'db') {
-            const pair = wordDB[Math.floor(Math.random() * wordDB.length)];
+            const db = WORD_DATABASE[currentLang]; // Select English or Indonesian DB
+            const pair = db[Math.floor(Math.random() * db.length)];
+            
             if(Math.random()>0.5) { gameWordCiv = pair[0]; gameWordWolf = pair[1]; } 
             else { gameWordCiv = pair[1]; gameWordWolf = pair[0]; }
         } else {
@@ -663,7 +735,11 @@
             return;
         }
         const p = players[revealIdx];
-        document.getElementById('revealTitle').innerText = `Pass to ${p.name}`;
+        
+        // Use dictionary for dynamic text
+        const passText = DICTIONARY[currentLang].ui_pass_to.replace('...', ''); 
+        document.getElementById('revealTitle').innerText = `${passText} ${p.name}`;
+        
         document.getElementById('cardCover').style.display = 'flex';
         document.getElementById('cardContent').style.display = 'none';
 
@@ -733,7 +809,9 @@
     function resetTimer() {
         clearInterval(timerInterval); isRunning = false;
         timerSeconds = Math.floor(timerDurationMinutes * 60); updateTimerDisplay();
-        document.getElementById('timerBtn').innerText = "Start"; document.getElementById('timerBtn').style.backgroundColor = "var(--btn-green)";
+        const startText = DICTIONARY[currentLang].ui_btn_start;
+        document.getElementById('timerBtn').innerText = startText; 
+        document.getElementById('timerBtn').style.backgroundColor = "var(--btn-green)";
     }
     function updateTimerDisplay() {
         const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
@@ -811,50 +889,9 @@
     }
 
     function openHelpModal() {
-        const content = `
-            <div class="space-y-6 text-sm">
-                <h3 style="text-align:center; font-size:1.5rem; color:#818cf8; margin-bottom:15px; border-bottom:1px solid #4b5563; padding-bottom:8px;">How to Play</h3>
-                
-                <div class="guide-box">
-                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#818cf8;">settings</span> 1. Setup</h4>
-                    <ul>
-                        <li><b>Players:</b> Add count & names.</li>
-                        <li><b>Enemies:</b>
-                            <ul>
-                                <li><b style="color:var(--werewolf)">Werewolf:</b> Different word. Deceive & Blend in.</li>
-                                <li><b style="color:var(--shadow)">Shadow:</b> NO word. Guess the topic.</li>
-                            </ul>
-                        </li>
-                        <li><b>Word:</b> Use Database or Custom input.</li>
-                    </ul>
-                </div>
-
-                <div class="guide-box">
-                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#4ade80;">smartphone</span> 2. Reveal</h4>
-                    <ol>
-                        <li><b>Tap Card:</b> See your Word.</li>
-                        <li><b>Memorize:</b> Keep it secret!</li>
-                        <li><b>Pass:</b> Hand device to next player.</li>
-                    </ol>
-                </div>
-
-                <div class="guide-box">
-                    <h4 class="guide-title"><span class="material-symbols-outlined" style="margin-right:8px; color:#60a5fa;">record_voice_over</span> 3. Gameplay</h4>
-                    <p>Describe your word with one short sentence. Find the liars!</p>
-                    <div style="margin-top:5px; padding:5px; background:rgba(0,0,0,0.3); border-radius:4px;">
-                        <ul style="font-size:0.8rem;">
-                            <li><b>Timer:</b> Discuss until time's up, then Vote.</li>
-                            <li><b>No Timer:</b> Vote after everyone speaks once.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div style="background:rgba(79, 70, 229, 0.2); padding:10px; border-radius:8px; border:1px solid rgba(79, 70, 229, 0.5);">
-                    <h4 class="guide-title" style="font-size:0.9rem; color:#a5b4fc;"><span class="material-symbols-outlined" style="margin-right:8px;">visibility</span> Host Secret</h4>
-                    <p style="font-size:0.8rem; color:#cbd5e1;">Tap the <b>Eye Icon</b> in game to see roles!</p>
-                </div>
-            </div>
-        `;
+        // CONTENT NOW LOADED FROM DICTIONARY
+        const content = DICTIONARY[currentLang].guide_html;
+        const closeText = DICTIONARY[currentLang].ui_close || "Close";
         showUniversalModal('', content, `<button onclick="closeUniversalModal()" class="btn btn-primary" style="width:100%">Close</button>`);
     }
 
